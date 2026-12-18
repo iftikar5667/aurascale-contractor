@@ -114,6 +114,52 @@ nav.bottom button.on{color:var(--acc)}
 .composer .live{margin:2px 6px 8px}
 @media (prefers-reduced-motion: reduce){.chat,.chat.closing,.rec-dot{animation:none}.fab,.fab:hover,.fab.dragging{transition:none;transform:none}}
 
+/* ---- নতুন চেহারা (v2) ---- */
+:root{--bg:#F7F6F3;--line:#E8E4DC;--muted:#6B655B}
+body{background:var(--bg)}
+header.top{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:10px 18px;height:60px;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px}
+.brand .mark{width:32px;height:32px;border-radius:9px;background:var(--acc);display:flex;align-items:center;justify-content:center}
+.brand span{color:var(--acc)} .brand small{color:var(--muted)!important}
+#who{color:var(--muted)!important;font-weight:500}
+#logoutBtn{color:var(--ink)!important;border-color:var(--line)!important;background:#fff!important;font-size:14px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--acc-bg);color:var(--acc);font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif}
+.card{border-radius:16px;border-color:var(--line);box-shadow:0 1px 2px rgba(28,26,23,.04)}
+button,.btn{border-radius:12px}
+button.pri{box-shadow:0 4px 12px -4px rgba(180,65,12,.45)}
+input,select,textarea{border-radius:12px;border-color:#DAD4C9}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc-bg);border-color:var(--acc)}
+nav.bottom{padding:6px 4px 10px;box-shadow:0 -4px 16px rgba(28,26,23,.04)}
+nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500;color:var(--muted);min-height:52px}
+nav.bottom button svg{stroke:currentColor}
+nav.bottom button.on{color:var(--acc);font-weight:700}
+.hi{margin:6px 2px 16px}.hi h1{font-size:26px;margin:0}.hi p{margin:2px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;min-height:auto;display:block;width:100%}
+.stat:hover{border-color:#D6CFC2}
+.stat .l{font-size:13px;color:var(--muted);font-weight:500}
+.stat .v{font-family:Inter,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.01em;margin-top:4px;color:var(--ink)}
+.stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+.stat.hot{background:var(--acc);border-color:var(--acc)}.stat.hot .l,.stat.hot .s{color:#FBE3D6}.stat.hot .v{color:#fff}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px 12px}
+.sec h2{margin:0;font-size:19px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;text-align:left;font:inherit;min-height:auto;display:block;width:100%;transition:border-color .15s,box-shadow .15s}
+.pcard:hover{border-color:#D6CFC2;box-shadow:0 8px 24px -12px rgba(28,26,23,.18)}
+.pcard .t{font-size:17px;font-weight:700;color:var(--ink)}
+.pcard .d{font-size:13px;color:var(--muted);margin-top:2px}
+.bar{height:8px;border-radius:8px;background:#F0ECE5;margin:14px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:8px}
+.pmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.pmeta b{color:var(--ink);font-family:Inter,sans-serif}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+@media (min-width:900px){
+  nav.bottom{top:60px;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:4px;padding:16px 12px;border-top:0;border-right:1px solid var(--line);box-shadow:none}
+  nav.bottom button{flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;min-height:46px;border-radius:12px;font-size:15px;width:100%}
+  nav.bottom button.on{background:var(--acc-bg)}
+  .wrap{margin-left:220px;max-width:1100px;padding:24px 28px 60px}
+}
+@media (max-width:560px){#who{display:none}.hi h1{font-size:22px}}
+@media print{.wrap{margin-left:0}}
 /* ---- প্রিন্ট / PDF ---- */
 .print-only{display:none}
 @media print{
@@ -128,14 +174,14 @@ nav.bottom button.on{color:var(--acc)}
 </head>
 <body>
 <header class="top">
-  <div class="brand">Aura<span>Scale</span> <small style="font-weight:600;font-size:12px;color:#BDB5A8">BUILD</small></div>
-  <div class="row"><span id="who" class="muted" style="color:#BDB5A8;font-size:13px"></span><button id="logoutBtn" class="hide" style="min-height:36px;background:transparent;color:#fff;border-color:#4A443C">বেরোন</button></div>
+  <div class="brand"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg></span><span style="color:var(--ink)">Aura<span>Scale</span></span> <small style="font-weight:600;font-size:11px;letter-spacing:.08em">BUILD</small></div>
+  <div class="row" style="gap:10px"><span id="who" class="muted" style="font-size:14px"></span><span class="avatar hide" id="avatar" aria-hidden="true"></span><button id="logoutBtn" class="hide" style="min-height:36px">বেরোন</button></div>
 </header>
 <div class="wrap" id="app"></div>
 <nav class="bottom hide" id="nav">
-  <button data-go="home">হোম</button>
-  <button data-go="pending">পাওনা</button>
-  <button data-go="firm">আমার ফার্ম</button>
+  <button data-go="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>হোম</span></button>
+  <button data-go="pending"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>পাওনা</span></button>
+  <button data-go="firm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>আমার ফার্ম</span></button>
 </nav>
 
 <script>
@@ -168,6 +214,8 @@ async function start(){
   document.getElementById('nav').classList.toggle('hide', !S.user);
   document.getElementById('logoutBtn').classList.toggle('hide', !S.user);
   document.getElementById('who').textContent = S.user ? (S.user.user_metadata?.firm_name || S.user.email) : '';
+  const av = document.getElementById('avatar'); av.classList.toggle('hide', !S.user);
+  if(S.user) av.textContent = (S.user.user_metadata?.firm_name || S.user.email || '?').trim().charAt(0).toUpperCase();
   setupFab();
   if(!S.user){ closeChat(); return renderLogin(); }
   await loadProjects();
@@ -499,22 +547,46 @@ async function doAction(a){
 
 // ---------- হোম ----------
 async function renderHome(){
-  const bills = S.projects.length ? await q(sb.from('ra_bills').select('project_id,net,paid_amount,status')) : [];
-  const due = bills.filter(b => b.status==='submitted' || b.status==='passed').reduce((s,b)=>s+Number(b.net),0);
+  const bills = S.projects.length ? await q(sb.from('ra_bills').select('project_id,gross,net,security,status,bill_date,submitted_on')) : [];
+  const open = bills.filter(b => b.status==='submitted' || b.status==='passed');
+  const due = open.reduce((s,b)=>s+Number(b.net),0);
+  const late = open.filter(b => daysSince(b.submitted_on || b.bill_date) > 30);
+  const lateAmt = late.reduce((s,b)=>s+Number(b.net),0);
+  const drafts = bills.filter(b => b.status==='draft').length;
+  const secHeld = bills.reduce((s,b)=>s+Number(b.security||0),0);
   const byProj = {}; bills.forEach(b => { (byProj[b.project_id] ||= []).push(b); });
+  const f = S.user.user_metadata || {};
+  const h = new Date().getHours();
+  const hello = h < 12 ? 'সুপ্রভাত' : h < 17 ? 'নমস্কার' : 'শুভ সন্ধ্যা';
   app.innerHTML = `${aiBox()}
+  <div class="hi"><h1>${hello}${f.firm_name ? ', ' + esc(f.firm_name) : ''}</h1><p>আজ ${new Date().toLocaleDateString('bn-IN', {day:'numeric', month:'long', year:'numeric'})}</p></div>
   <div id="confirmBox"></div>
-  <div class="card"><div class="muted">বিভাগের কাছে মোট পাওনা (জমা ও পাস হওয়া বিল)</div><div class="big num">${rs(due)}</div>
-    <div class="row" style="margin-top:8px"><button onclick="go('pending')">কোন বিল আটকে আছে দেখুন</button></div></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h2>চলতি কাজ</h2><button class="pri" id="newProj">+ নতুন কাজ</button></div>
-    <div id="newProjForm"></div>
-    ${S.projects.length ? S.projects.map(p => { const bs = byProj[p.id]||[]; const billed = bs.reduce((s,b)=>s+Number(b.net),0);
-      return `<div class="list-item" data-p="${esc(p.id)}"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.department||'')} · ${bs.length}টা বিল</div></div><div class="r num muted">${rs(p.contract_value)}<br><small>চুক্তি</small></div></div>`; }).join('')
-      : '<p class="muted">এখনো কোনো কাজ নেই। "+ নতুন কাজ" টিপে শুরু করুন।</p>'}
-  </div>`;
+  <div class="stats">
+    <button class="stat hot" id="stDue"><div class="l">বিভাগের কাছে মোট পাওনা</div><div class="v">${rs(due)}</div><div class="s">${open.length}টা বিল জমা বা পাস</div></button>
+    <button class="stat" id="stLate"><div class="l">৩০ দিনের বেশি আটকে</div><div class="v" style="${late.length ? 'color:var(--bad)' : ''}">${rs(lateAmt)}</div><div class="s">${late.length}টা বিল</div></button>
+    <button class="stat" id="stSec"><div class="l">জামানত জমা আছে</div><div class="v">${rs(secHeld)}</div><div class="s">ফেরতের তারিখ দেখুন</div></button>
+    <div class="stat" style="cursor:default"><div class="l">খসড়া বিল</div><div class="v">${drafts}</div><div class="s">এখনো জমা দেওয়া হয়নি</div></div>
+  </div>
+  <div class="sec"><h2>চলতি কাজ</h2><button class="pri" id="newProj">+ নতুন কাজ</button></div>
+  <div id="newProjForm"></div>
+  ${S.projects.length ? `<div class="pgrid">${S.projects.map(p => {
+      const bs = byProj[p.id] || [];
+      const billed = bs.reduce((s,b)=>s+Number(b.gross),0);
+      const pct = p.contract_value > 0 ? Math.min(100, Math.round(billed / p.contract_value * 100)) : 0;
+      const pend = bs.filter(b => b.status==='submitted' || b.status==='passed').reduce((s,b)=>s+Number(b.net),0);
+      return `<button class="pcard" data-p="${esc(p.id)}">
+        <div class="t">${esc(p.name)}</div><div class="d">${esc(p.department || 'বিভাগ লেখা নেই')} · ${bs.length}টা বিল</div>
+        <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        <div class="pmeta"><span>বিল হয়েছে <b>${pct}%</b></span><span>চুক্তি <b>${rs(p.contract_value)}</b></span></div>
+        ${pend ? `<div class="pmeta" style="margin-top:6px"><span>পাওনা বাকি</span><b style="color:var(--acc)">${rs(pend)}</b></div>` : ''}
+      </button>`; }).join('')}</div>`
+    : `<div class="card empty"><div style="font-size:18px;color:var(--ink);font-weight:700">এখনো কোনো কাজ নেই</div><p>"+ নতুন কাজ" টিপে প্রথম কাজটা খুলুন।</p></div>`}`;
   wireAi();
   document.querySelectorAll('[data-p]').forEach(el => el.onclick = () => go('project', {projectId: el.dataset.p, tab:'bills'}));
   newProj.onclick = () => projectForm(document.getElementById('newProjForm'));
+  stDue.onclick = () => go('pending', {pendingMin:0});
+  stLate.onclick = () => go('pending', {pendingMin:30});
+  stSec.onclick = () => go('pending', {pendingMin:0});
   if(S.confirm) showConfirm();
 }
 function projectForm(box, p = {}){

@@ -106,7 +106,7 @@ function busy(btn, on){ if(btn){ btn.disabled = on; } }
 async function boot(){
   const {data:{session}} = await sb.auth.getSession();
   S.user = session?.user || null;
-  sb.auth.onAuthStateChange((_e, s) => { const was = !!S.user; S.user = s?.user || null; if(was !== !!S.user) start(); });
+  sb.auth.onAuthStateChange((_e, s) => { const was = !!S.user; S.user = s?.user || null; if(was !== !!S.user) setTimeout(() => start().catch(fail), 0); });
   start();
 }
 async function start(){

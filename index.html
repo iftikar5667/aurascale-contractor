@@ -449,6 +449,14 @@ button.pri.full{width:100%;min-height:52px;margin-top:16px;font-size:16px;border
 .auth-new button{min-height:42px;font-size:14px;color:var(--acc);border-color:#C9D2F5;white-space:nowrap}
 .auth-new button:hover{background:var(--acc-bg)}
 @media (max-width:420px){.auth-new{flex-direction:column;align-items:stretch;text-align:center}}
+
+.seg{display:flex;gap:4px;padding:4px;background:#E6EAF3;border-radius:14px;margin:4px 0 6px}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.phbox{display:flex;align-items:stretch;border:1px solid #DCE2EE;border-radius:12px;background:#fff;overflow:hidden}
+.phbox:focus-within{outline:3px solid #DDE3FD;border-color:var(--acc)}
+.phbox span{display:flex;align-items:center;padding:0 12px;font-family:Inter,sans-serif;font-weight:600;color:var(--ink);background:#F3F5FA;border-right:1px solid #DCE2EE}
+.phbox input{border:0!important;outline:none!important;border-radius:0;font-family:Inter,sans-serif;letter-spacing:.04em}
 /* ---- প্রিন্ট / PDF ---- */
 .print-only{display:none}
 @media print{
@@ -522,7 +530,7 @@ const daysSince = d => d ? Math.floor((Date.now() - new Date(d + 'T00:00:00').ge
 const STATUS = {draft:'খসড়া', submitted:'জমা দেওয়া', passed:'পাস হয়েছে', paid:'টাকা পেয়েছি'};
 const chip = s => `<span class="chip st-${esc(s)}">${esc(STATUS[s] || s)}</span>`;
 const proj = id => S.projects.find(p => p.id === id);
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
+function toast(msg){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
 function fail(e){ console.error(e); toast('সমস্যা: ' + (e?.message || e)); }
 async function q(promise){ const {data,error} = await promise; if(error) throw error; return data; }
 function busy(btn, on){ if(btn){ btn.disabled = on; } }
@@ -562,8 +570,14 @@ async function start(){
 const L = { step:'start', email:'', wait:0, timer:0 };
 const G_ICON = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const MAIL_ICON = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4F6BED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+const MAIL_SM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+const PHONE_SM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>';
+const PHONE_ICON = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4F6BED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>';
+const okPhone = v => /^[6-9]\d{9}$/.test(v);
 function authMsg(e){
   const m = String(e?.message || e || '');
+  if(/phone provider|sms provider|phone.*(disabled|not enabled)|signups? .*phone|unsupported phone/i.test(m)) return 'মোবাইলে OTP এখনো চালু হয়নি। আপাতত ইমেল বা Google দিয়ে ঢুকুন।';
+  if(/invalid phone|phone number.*invalid/i.test(m)) return 'মোবাইল নম্বরটা ঠিক নেই। ১০ অঙ্কের নম্বর দিন।';
   if(/rate limit|after \d+ seconds|security purposes/i.test(m)) return 'খুব তাড়াতাড়ি আবার চাওয়া হয়েছে। ১ মিনিট পরে চেষ্টা করুন।';
   if(/not authorized/i.test(m)) return 'এই ঠিকানায় এখনো মেল পাঠানো যাচ্ছে না। (মেল পাঠানোর ব্যবস্থা চালু হয়নি)';
   if(/expired|invalid.*token|token.*invalid|otp/i.test(m)) return 'কোডটা ভুল বা পুরোনো। আবার দেখে বসান, না হলে নতুন কোড চান।';
@@ -605,32 +619,35 @@ function drawAuth(){
   clearInterval(L.timer);
   const emailField = `<label for="aEm">ইমেল</label><input id="aEm" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(L.email)}">`;
   const back = (to, txt) => `<button class="lnk" data-to="${to}">← ${txt}</button>`;
+  const ph = L.via === 'phone';
+  const idField = `<div class="seg" role="tablist"><button type="button" class="${ph ? '' : 'on'}" data-via="email">${MAIL_SM}ইমেল</button><button type="button" class="${ph ? 'on' : ''}" data-via="phone">${PHONE_SM}মোবাইল নম্বর</button></div>
+    ${ph ? `<label for="aPh">মোবাইল নম্বর</label><div class="phbox"><span>+91</span><input id="aPh" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98XXXXXXXX" value="${esc(L.phone || '')}"></div>` : emailField}`;
   if(L.step === 'start') c.innerHTML = `
     <h1>স্বাগতম 👋</h1><p class="muted">আপনার অ্যাকাউন্টে ঢুকুন।</p>
     <button class="gbtn" id="aG">${G_ICON}<span>Google</span></button>
-    <div class="or">অথবা ইমেল দিয়ে</div>
-    ${emailField}
-    <button class="pri full" id="aSend">কোড পাঠান</button>
+    <div class="or">অথবা</div>
+    ${idField}
+    <button class="pri full" id="aSend">${ph ? 'OTP পাঠান' : 'কোড পাঠান'}</button>
     <div class="auth-alt"><span class="muted">পাসওয়ার্ড আছে?</span> <button class="lnk" data-to="pw">পাসওয়ার্ড দিয়ে ঢুকুন</button></div>
     <div class="auth-new"><span>অ্যাকাউন্ট নেই?</span><button class="ghost" data-to="signup">+ নতুন অ্যাকাউন্ট খুলুন</button></div>`;
   if(L.step === 'signup') c.innerHTML = `
-    <h1>নতুন অ্যাকাউন্ট খুলুন</h1><p class="muted">১ মিনিট লাগবে। শুধু নাম আর ইমেল দিন।</p>
+    <h1>নতুন অ্যাকাউন্ট খুলুন</h1><p class="muted">১ মিনিট লাগবে। শুধু নাম আর ইমেল বা মোবাইল নম্বর দিন।</p>
     <button class="gbtn" id="aG">${G_ICON}<span>Google</span></button>
-    <div class="or">অথবা ইমেল দিয়ে</div>
+    <div class="or">অথবা</div>
     <label for="aName">আপনার নাম</label><input id="aName" autocomplete="name" placeholder="যেমন: রফিক হোসেন" value="${esc(L.name || '')}">
     <label for="aFirm">ফার্মের নাম <span style="font-weight:400">(পরে দিলেও চলবে)</span></label><input id="aFirm" autocomplete="organization" placeholder="যেমন: মা দুর্গা কনস্ট্রাকশন" value="${esc(L.firm || '')}">
-    ${emailField}
+    ${idField}
     <button class="pri full" id="aSend">অ্যাকাউন্ট খুলুন</button>
-    <p class="auth-note">ইমেলে একটা কোড যাবে, সেটা বসালেই অ্যাকাউন্ট তৈরি। এই ইমেলে আগে থেকে অ্যাকাউন্ট থাকলে সেটাতেই ঢুকে যাবেন।</p>
+    <p class="auth-note">${ph ? 'মোবাইলে SMS-এ' : 'ইমেলে'} একটা কোড যাবে, সেটা বসালেই অ্যাকাউন্ট তৈরি। ${ph ? 'এই নম্বরে' : 'এই ইমেলে'} আগে থেকে অ্যাকাউন্ট থাকলে সেটাতেই ঢুকে যাবেন।</p>
     <div class="auth-alt"><span class="muted">আগে থেকে অ্যাকাউন্ট আছে?</span> <button class="lnk" data-to="start">ঢুকুন</button></div>`;
   if(L.step === 'code') c.innerHTML = `
-    <div class="auth-ic">${MAIL_ICON}</div>
-    <h1>ইমেল দেখুন</h1><p class="muted"><b style="color:var(--ink)">${esc(L.email)}</b>-এ একটা কোড পাঠিয়েছি। কোডটা নিচে বসান।</p>
+    <div class="auth-ic">${L.codeVia === 'phone' ? PHONE_ICON : MAIL_ICON}</div>
+    <h1>${L.codeVia === 'phone' ? 'SMS দেখুন' : 'ইমেল দেখুন'}</h1><p class="muted"><b style="color:var(--ink)">${L.codeVia === 'phone' ? '+91 ' + esc(L.phone) : esc(L.email)}</b>-এ একটা ${L.codeVia === 'phone' ? 'OTP' : 'কোড'} পাঠিয়েছি। নিচে বসান।</p>
     <label for="aCode">কোড</label><input id="aCode" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••">
     <button class="pri full" id="aVerify">ঢুকুন</button>
     <div class="auth-alt"><button class="lnk" id="aResend" disabled>আবার কোড পাঠান</button><span class="muted" id="aWait"></span></div>
-    <p class="auth-note">মেল না এলে <b>Spam</b> ফোল্ডারটাও দেখুন।</p>
-    ${back(L.from || 'start','অন্য ইমেল')}`;
+    <p class="auth-note">${L.codeVia === 'phone' ? 'SMS আসতে কখনো কখনো ১ মিনিট লাগে। নম্বরটা ঠিক আছে কিনা দেখুন।' : 'মেল না এলে <b>Spam</b> ফোল্ডারটাও দেখুন।'}</p>
+    ${back(L.from || 'start', L.codeVia === 'phone' ? 'অন্য নম্বর' : 'অন্য ইমেল')}`;
   if(L.step === 'pw') c.innerHTML = `
     <h1>পাসওয়ার্ড দিয়ে ঢুকুন</h1><p class="muted">যাঁরা আগে পাসওয়ার্ড বানিয়েছেন।</p>
     ${emailField}
@@ -651,7 +668,9 @@ function drawAuth(){
     <p class="auth-note">মেল না এলে <b>Spam</b> ফোল্ডার দেখুন। লিঙ্ক একবারই কাজ করে, কিছুক্ষণ পরে বাতিল হয়ে যায়।</p>
     ${back('start','লগইনে ফিরুন')}`;
 
-  c.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const e = document.getElementById('aEm'); if(e) L.email = e.value.trim(); const n = document.getElementById('aName'); if(n){ L.name = n.value.trim(); L.firm = aFirm.value.trim(); } L.step = b.dataset.to; drawAuth(); });
+  const keep = () => { const e = document.getElementById('aEm'); if(e) L.email = e.value.trim(); const q = document.getElementById('aPh'); if(q) L.phone = q.value.replace(/\D/g, ''); const n = document.getElementById('aName'); if(n){ L.name = n.value.trim(); L.firm = aFirm.value.trim(); } };
+  c.querySelectorAll('[data-via]').forEach(b => b.onclick = () => { keep(); L.via = b.dataset.via; drawAuth(); const f = document.getElementById(L.via === 'phone' ? 'aPh' : 'aEm'); if(f) f.focus(); });
+  c.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const e = document.getElementById('aEm'); if(e) L.email = e.value.trim(); const q = document.getElementById('aPh'); if(q) L.phone = q.value.replace(/\D/g, ''); const n = document.getElementById('aName'); if(n){ L.name = n.value.trim(); L.firm = aFirm.value.trim(); } L.step = b.dataset.to; drawAuth(); });
   const em = () => { const e = document.getElementById('aEm'); L.email = e.value.trim(); if(!okEmail(L.email)){ toast('ঠিক ইমেল লিখুন'); e.focus(); return null; } return L.email; };
   const onEnter = (id, fn) => { const el = document.getElementById(id); if(el) el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); fn(); } }); };
 
@@ -661,18 +680,22 @@ function drawAuth(){
     const send = async () => {
       let data;
       if(isNew){ L.name = aName.value.trim(); L.firm = aFirm.value.trim(); if(!L.name){ toast('আপনার নাম লিখুন'); return aName.focus(); } data = {owner_name: L.name, firm_name: L.firm || ''}; }
-      if(!em()) return; const label = aSend.textContent; busy(aSend,true); aSend.textContent = 'পাঠানো হচ্ছে…';
-      const {error} = await sb.auth.signInWithOtp({email: L.email, options:{shouldCreateUser:true, emailRedirectTo: BASE, data}});
+      let target;
+      if(ph){ const q = document.getElementById('aPh'); L.phone = q.value.replace(/\D/g, ''); if(!okPhone(L.phone)){ toast('১০ অঙ্কের ঠিক মোবাইল নম্বর লিখুন'); q.focus(); return; } target = {phone: '+91' + L.phone, options:{shouldCreateUser:true, data, channel:'sms'}}; }
+      else { if(!em()) return; target = {email: L.email, options:{shouldCreateUser:true, emailRedirectTo: BASE, data}}; }
+      const label = aSend.textContent; busy(aSend,true); aSend.textContent = 'পাঠানো হচ্ছে…';
+      const {error} = await sb.auth.signInWithOtp(target);
       if(error){ busy(aSend,false); aSend.textContent = label; return toast(authMsg(error)); }
-      L.from = L.step; L.wait = Date.now() + 60000; L.step = 'code'; drawAuth(); };
-    aSend.onclick = send; onEnter('aEm', send);
-    setTimeout(() => { const e = document.getElementById(isNew ? 'aName' : 'aEm'); if(e && !e.value && window.innerWidth > 700) e.focus(); }, 50);
-    if(isNew){ onEnter('aName', () => aFirm.focus()); onEnter('aFirm', () => document.getElementById('aEm').focus()); }
+      L.sentTo = target; L.codeVia = ph ? 'phone' : 'email'; L.from = L.step; L.wait = Date.now() + 60000; L.step = 'code'; drawAuth(); };
+    aSend.onclick = send; onEnter('aEm', send); onEnter('aPh', send);
+    const phIn = document.getElementById('aPh'); if(phIn) phIn.addEventListener('input', () => { phIn.value = phIn.value.replace(/\D/g, '').slice(0, 10); });
+    setTimeout(() => { const e = document.getElementById(isNew ? 'aName' : (ph ? 'aPh' : 'aEm')); if(e && !e.value && window.innerWidth > 700) e.focus(); }, 50);
+    if(isNew){ onEnter('aName', () => aFirm.focus()); onEnter('aFirm', () => document.getElementById(ph ? 'aPh' : 'aEm').focus()); }
   }
   if(L.step === 'code'){
     const verify = async () => { const t = aCode.value.replace(/\D/g, ''); if(t.length < 6) return toast('পুরো কোডটা বসান');
       busy(aVerify,true); aVerify.textContent = 'দেখা হচ্ছে…';
-      const {error} = await sb.auth.verifyOtp({email: L.email, token: t, type:'email'});
+      const {error} = await sb.auth.verifyOtp(L.codeVia === 'phone' ? {phone: L.sentTo.phone, token: t, type:'sms'} : {email: L.email, token: t, type:'email'});
       if(error){ busy(aVerify,false); aVerify.textContent = 'ঢুকুন'; aCode.select(); return toast(authMsg(error)); }
       L.step = 'start'; };
     aVerify.onclick = verify; onEnter('aCode', verify);
@@ -681,10 +704,10 @@ function drawAuth(){
       if(left > 0){ aResend.disabled = true; w.textContent = ` ${left} সেকেন্ড পরে`; } else { aResend.disabled = false; w.textContent = ''; clearInterval(L.timer); } };
     tick(); L.timer = setInterval(tick, 1000);
     aResend.onclick = async () => { busy(aResend,true);
-      const {error} = await sb.auth.signInWithOtp({email: L.email, options:{shouldCreateUser:true, emailRedirectTo: BASE, data: L.from === 'signup' ? {owner_name: L.name, firm_name: L.firm || ''} : undefined}});
+      const {error} = await sb.auth.signInWithOtp(L.sentTo);
       if(error){ busy(aResend,false); return toast(authMsg(error)); }
       toast('নতুন কোড পাঠানো হয়েছে'); L.wait = Date.now() + 60000; tick(); L.timer = setInterval(tick, 1000); };
-    setTimeout(() => aCode.focus(), 50);
+    setTimeout(() => { const f = document.getElementById('aCode'); if(f) f.focus(); }, 50);
   }
   if(L.step === 'pw'){
     aEye.onclick = () => { const on = aPw.type === 'password'; aPw.type = on ? 'text' : 'password'; aEye.textContent = on ? 'লুকান' : 'দেখুন'; };
@@ -1604,9 +1627,29 @@ function renderFirm(){
     <label for="fa">ঠিকানা</label><input id="fa" value="${esc(f.firm_address)}">
     <div class="grid2"><div><label for="fg">GSTIN</label><input id="fg" value="${esc(f.gstin)}"></div><div><label for="fp">PAN</label><input id="fp" value="${esc(f.pan)}"></div></div>
     <div class="row" style="margin-top:12px"><button class="pri" id="fs">সেভ করুন</button></div></div>
+    <div class="card" id="phCard"></div>
     <div class="card"><h2>পাসওয়ার্ড</h2><p class="muted">Google বা কোড দিয়ে ঢুকলে পাসওয়ার্ড লাগে না। চাইলে একটা বানিয়ে রাখতে পারেন, তাহলে পাসওয়ার্ড দিয়েও ঢুকতে পারবেন।</p>
     <div class="grid2"><div><label for="sp1">নতুন পাসওয়ার্ড (অন্তত ৮ অক্ষর)</label><input id="sp1" type="password" autocomplete="new-password"></div><div><label for="sp2">আবার লিখুন</label><input id="sp2" type="password" autocomplete="new-password"></div></div>
     <div class="row" style="margin-top:12px"><button id="spSave">পাসওয়ার্ড সেভ করুন</button></div></div>`;
+  const curPh = (S.user.phone || '').replace(/^91/, '');
+  document.getElementById('phCard').innerHTML = `<h2>মোবাইল নম্বর</h2>
+    ${curPh ? `<p>এই অ্যাকাউন্টে যুক্ত: <b>+91 ${esc(curPh)}</b></p>` : ''}
+    <p class="muted">${curPh ? 'নম্বর বদলাতে চাইলে নতুন নম্বর দিন।' : 'নম্বর যোগ করে রাখলে পরে মোবাইল নম্বর আর OTP দিয়েও এই অ্যাকাউন্টেই ঢুকতে পারবেন।'}</p>
+    <div class="grid2"><div><label for="lpN">মোবাইল নম্বর</label><div class="phbox"><span>+91</span><input id="lpN" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX"></div></div>
+    <div id="lpCodeBox" class="hide"><label for="lpC">SMS-এ আসা OTP</label><input id="lpC" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></div></div>
+    <div class="row" style="margin-top:12px"><button id="lpSend">OTP পাঠান</button><button class="pri hide" id="lpVerify">যাচাই করুন</button></div>`;
+  lpN.addEventListener('input', () => { lpN.value = lpN.value.replace(/\D/g, '').slice(0, 10); });
+  lpSend.onclick = async () => {
+    if(!okPhone(lpN.value)) return toast('১০ অঙ্কের ঠিক মোবাইল নম্বর লিখুন');
+    busy(lpSend,true); const {error} = await sb.auth.updateUser({phone: '+91' + lpN.value}); busy(lpSend,false);
+    if(error) return toast(authMsg(error));
+    lpCodeBox.classList.remove('hide'); lpVerify.classList.remove('hide'); lpSend.textContent = 'আবার পাঠান'; lpC.focus(); toast('SMS-এ OTP পাঠানো হয়েছে');
+  };
+  lpVerify.onclick = async () => {
+    busy(lpVerify,true); const {data, error} = await sb.auth.verifyOtp({phone: '+91' + lpN.value, token: lpC.value.replace(/\D/g, ''), type:'phone_change'}); busy(lpVerify,false);
+    if(error) return toast(authMsg(error));
+    if(data?.user) S.user = data.user; toast('মোবাইল নম্বর যুক্ত হয়েছে ✓'); renderFirm();
+  };
   spSave.onclick = async () => {
     if(sp1.value.length < 8) return toast('অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন');
     if(sp1.value !== sp2.value) return toast('দুটো পাসওয়ার্ড মিলছে না');

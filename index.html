@@ -332,6 +332,54 @@ button.dcard:hover{box-shadow:0 10px 26px -14px rgba(16,24,40,.25);transform:tra
 @keyframes spInOut{to{transform:scale(1.08);filter:blur(6px)}}
 @media (prefers-reduced-motion: reduce){#splash *,#splash{animation-duration:.01s!important;animation-delay:0s!important}}
 @media print{#splash{display:none!important}}
+
+/* ---- লগইন ---- */
+body.out header.top{display:none}
+body.out .wrap{margin-left:0!important;max-width:none!important;padding:0!important}
+.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:var(--bg)}
+.auth.one{grid-template-columns:1fr}
+.auth-art{position:relative;overflow:hidden;margin:16px;border-radius:28px;background:linear-gradient(150deg,#7C93FA 0%,#4F6BED 55%,#4561E6 100%);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100vh - 32px);box-shadow:0 24px 50px -24px rgba(79,107,237,.8)}
+.auth-art .waves{position:absolute;right:0;bottom:0;width:78%;height:55%;pointer-events:none}
+.auth-logo{display:flex;align-items:center;gap:12px;font-family:Inter,sans-serif;font-weight:800;font-size:20px;position:relative}
+.auth-logo .mark{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
+.auth-logo small{font-size:11px;letter-spacing:.3em;opacity:.8;margin-left:4px}
+.auth-copy{position:relative;margin-bottom:22%}
+.auth-art h2{font-size:36px;line-height:1.3;margin:0 0 22px;font-weight:700}
+.feat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:16px}
+.feat li{display:flex;align-items:center;gap:10px}
+.feat i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center}
+.auth-box{display:flex;align-items:center;justify-content:center;padding:32px 22px}
+.auth-card{width:100%;max-width:400px;animation:mUp .3s cubic-bezier(.2,.8,.2,1) both}
+.auth-card h1{font-size:28px;margin:0 0 6px}
+.auth-card>p.muted{margin:0 0 22px;font-size:15px}
+.auth-card input{min-height:50px;font-size:16px}
+.gbtn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid #D5DCE9;border-radius:14px;font-weight:600;font-size:16px;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.gbtn:hover{background:#F8FAFD;border-color:#C5CEDF}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:22px 0 6px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#E1E6EF}
+button.pri.full{width:100%;min-height:52px;margin-top:16px;font-size:16px;border-radius:14px}
+.lnk{background:none!important;border:0!important;color:var(--acc);font-weight:600;min-height:auto!important;padding:0!important;cursor:pointer;font-size:14px;box-shadow:none!important}
+.lnk:disabled{color:#A0A8BA;cursor:default;opacity:1}
+.lnk:hover:not(:disabled){text-decoration:underline}
+.auth-alt{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;font-size:14px;flex-wrap:wrap}
+.auth-note{font-size:13px;color:var(--muted);margin:18px 0 14px;line-height:1.6}
+.auth-ic{width:56px;height:56px;border-radius:16px;background:var(--acc-bg);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.codein{font-family:Inter,sans-serif!important;font-size:28px!important;font-weight:700;letter-spacing:.45em;text-align:center;padding-left:.45em!important}
+.pwrow{display:flex;justify-content:space-between;align-items:flex-end}
+.pwrow label{margin-bottom:4px}
+.pwbox{position:relative}
+.pwbox input{padding-right:76px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px!important;padding:0 12px!important;font-size:13px;border:0!important;background:#F1F4F9!important;border-radius:9px}
+@media (max-width:860px){
+  .auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .auth-art{min-height:auto;margin:12px 12px 0;padding:22px 22px 26px;border-radius:24px}
+  .auth-art .waves{width:60%;height:100%}
+  .auth-copy{margin:18px 0 0}
+  .auth-art h2{font-size:22px;margin:0}
+  .feat{display:none}
+  .auth-box{align-items:flex-start;padding:26px 20px 40px}
+  .auth-card h1{font-size:24px}
+}
 /* ---- প্রিন্ট / PDF ---- */
 .print-only{display:none}
 @media print{
@@ -386,6 +434,12 @@ button.dcard:hover{box-shadow:0 10px 26px -14px rgba(16,24,40,.25);transform:tra
 </nav>
 
 <script>
+// লিঙ্ক থেকে ফেরার সময় ঠিকানায় যা থাকে (পাসওয়ার্ড রিসেট / ভুল লিঙ্ক)
+const BASE = location.origin + location.pathname;
+const URLQ = new URLSearchParams(location.search);
+const URLH = new URLSearchParams(location.hash.replace(/^#/, ''));
+const RECOVERY_LINK = URLQ.get('reset') === '1' || URLH.get('type') === 'recovery';
+const AUTH_ERR = URLH.get('error_description') || URLQ.get('error_description') || '';
 const sb = supabase.createClient(SUPABASE_URL.replace(/\s+/g, ''), SUPABASE_ANON_KEY.replace(/\s+/g, ''));
 const app = document.getElementById('app');
 const S = { user:null, projects:[], view:'home', projectId:null, tab:'bills', billId:null, pendingMin:0, confirm:null, aiReply:'' };
@@ -408,30 +462,175 @@ function busy(btn, on){ if(btn){ btn.disabled = on; } }
 async function boot(){
   const {data:{session}} = await sb.auth.getSession();
   S.user = session?.user || null;
-  sb.auth.onAuthStateChange((_e, s) => { const was = !!S.user; S.user = s?.user || null; if(was !== !!S.user) setTimeout(() => start().catch(fail), 0); });
-  start();
+  S.recovery = RECOVERY_LINK && !!S.user;
+  sb.auth.onAuthStateChange((e, s) => {
+    if(e === 'PASSWORD_RECOVERY'){ S.user = s?.user || null; if(!S.recovery){ S.recovery = true; setTimeout(() => start().catch(fail), 0); } return; }
+    const was = !!S.user; S.user = s?.user || null;
+    if(was !== !!S.user) setTimeout(() => start().catch(fail), 0);
+  });
+  if(location.search || location.hash) history.replaceState(null, '', BASE);
+  if(AUTH_ERR) setTimeout(() => toast('লিঙ্কটা আর কাজ করছে না (পুরোনো বা আগে ব্যবহার হয়েছে)। আবার চেষ্টা করুন।'), 400);
+  else if(RECOVERY_LINK && !S.user) setTimeout(() => toast('রিসেটের লিঙ্কটা আর কাজ করছে না। আবার "পাসওয়ার্ড ভুলে গেছি" চাপুন।'), 400);
+  await start();
 }
 async function start(){
-  document.getElementById('nav').classList.toggle('hide', !S.user);
-  document.getElementById('logoutBtn').classList.toggle('hide', !S.user);
-  document.getElementById('who').textContent = S.user ? (S.user.user_metadata?.firm_name || S.user.email) : '';
-  const av = document.getElementById('avatar'); av.classList.toggle('hide', !S.user);
-  if(S.user) av.textContent = (S.user.user_metadata?.firm_name || S.user.email || '?').trim().charAt(0).toUpperCase();
+  const inApp = !!S.user && !S.recovery;
+  document.body.classList.toggle('out', !inApp);
+  document.getElementById('nav').classList.toggle('hide', !inApp);
+  document.getElementById('logoutBtn').classList.toggle('hide', !inApp);
+  document.getElementById('who').textContent = inApp ? (S.user.user_metadata?.firm_name || S.user.email) : '';
+  const av = document.getElementById('avatar'); av.classList.toggle('hide', !inApp);
+  if(inApp) av.textContent = (S.user.user_metadata?.firm_name || S.user.email || '?').trim().charAt(0).toUpperCase();
+  const fab = document.getElementById('fab'); if(fab) fab.classList.toggle('hide', !inApp);
+  if(!inApp){ closeChat(); closeModal(true); return S.recovery ? renderNewPassword() : renderLogin(); }
   setupFab();
-  if(!S.user){ closeChat(); return renderLogin(); }
   await loadProjects();
   go('home');
 }
-function renderLogin(){
-  app.innerHTML = `<div class="card" style="max-width:420px;margin:40px auto">
-    <h1>ঢুকুন</h1><p class="muted">ঠিকাদারের বিল — RA বিল, মাপ বই, পাওনার খোঁজ</p>
-    <label for="em">ইমেল</label><input id="em" type="email" autocomplete="email">
-    <label for="pw">পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password">
-    <div class="row" style="margin-top:14px"><button class="pri" id="inBtn">ঢুকুন</button><button id="upBtn">নতুন খাতা খুলুন</button></div>
+
+// ---- লগইনের পাতা ----
+const L = { step:'start', email:'', wait:0, timer:0 };
+const G_ICON = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const MAIL_ICON = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4F6BED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+function authMsg(e){
+  const m = String(e?.message || e || '');
+  if(/rate limit|after \d+ seconds|security purposes/i.test(m)) return 'খুব তাড়াতাড়ি আবার চাওয়া হয়েছে। ১ মিনিট পরে চেষ্টা করুন।';
+  if(/not authorized/i.test(m)) return 'এই ঠিকানায় এখনো মেল পাঠানো যাচ্ছে না। (মেল পাঠানোর ব্যবস্থা চালু হয়নি)';
+  if(/expired|invalid.*token|token.*invalid|otp/i.test(m)) return 'কোডটা ভুল বা পুরোনো। আবার দেখে বসান, না হলে নতুন কোড চান।';
+  if(/invalid login credentials/i.test(m)) return 'ইমেল বা পাসওয়ার্ড মিলছে না। Google বা কোড দিয়ে অ্যাকাউন্ট খুলে থাকলে পাসওয়ার্ড নেই, "কোড দিয়ে ঢুকুন" চাপুন।';
+  if(/email not confirmed/i.test(m)) return 'ইমেলটা এখনো যাচাই হয়নি। "কোড দিয়ে ঢুকুন" চাপুন, কোড বসালেই যাচাই হয়ে যাবে।';
+  if(/provider is not enabled|unsupported provider/i.test(m)) return 'Google দিয়ে ঢোকা এখনো চালু হয়নি। কোড দিয়ে ঢুকুন।';
+  if(/password should be|at least/i.test(m)) return 'পাসওয়ার্ড অন্তত ৮ অক্ষরের দিন।';
+  if(/failed to fetch|network/i.test(m)) return 'নেট নেই বা খুব ধীর। একটু পরে চেষ্টা করুন।';
+  return 'সমস্যা: ' + m;
+}
+const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function renderLogin(step){
+  if(step) L.step = step;
+  app.innerHTML = `<div class="auth">
+    <div class="auth-art">
+      <svg class="waves" viewBox="0 0 300 260" preserveAspectRatio="none" aria-hidden="true"><path d="M70 260 C 90 170, 170 130, 300 105 L300 260 Z" fill="#6EE7CF"/><path d="M160 260 C 175 215, 235 190, 300 182 L300 260 Z" fill="#FF8FA6"/></svg>
+      <div class="auth-logo"><span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4F6BED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg></span><span>AuraScale <small>BUILD</small></span></div>
+      <div class="auth-copy">
+        <h2>ঠিকাদারের সব বিল,<br>এক জায়গায়।</h2>
+        <ul class="feat">
+          <li><i>${TICK}</i>মাপ দিলেই RA বিল তৈরি</li>
+          <li><i>${TICK}</i>GST, TDS, জামানত নিজে থেকে কাটে</li>
+          <li><i>${TICK}</i>কোন বিভাগে কত পাওনা, এক নজরে</li>
+        </ul>
+      </div>
+    </div>
+    <div class="auth-box"><div class="auth-card" id="authCard"></div></div>
   </div>`;
-  const cred = () => ({email: em.value.trim(), password: pw.value});
-  inBtn.onclick = async () => { busy(inBtn,true); const {error} = await sb.auth.signInWithPassword(cred()); busy(inBtn,false); if(error) toast('ঢোকা গেল না: ' + error.message); };
-  upBtn.onclick = async () => { busy(upBtn,true); const {error} = await sb.auth.signUp(cred()); busy(upBtn,false); toast(error ? error.message : 'খাতা খোলা হলো। ইমেলে লিংক এলে সেটা খুলে তারপর ঢুকুন।'); };
+  drawAuth();
+}
+function drawAuth(){
+  const c = document.getElementById('authCard'); if(!c) return;
+  clearInterval(L.timer);
+  const emailField = `<label for="aEm">ইমেল</label><input id="aEm" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(L.email)}">`;
+  const back = (to, txt) => `<button class="lnk" data-to="${to}">← ${txt}</button>`;
+  if(L.step === 'start') c.innerHTML = `
+    <h1>স্বাগতম 👋</h1><p class="muted">ঢুকুন, বা নতুন অ্যাকাউন্ট খুলুন। দুটোই একই ভাবে।</p>
+    <button class="gbtn" id="aG">${G_ICON}<span>Google দিয়ে চালিয়ে যান</span></button>
+    <div class="or">অথবা ইমেল দিয়ে</div>
+    ${emailField}
+    <button class="pri full" id="aSend">কোড পাঠান</button>
+    <div class="auth-alt"><span class="muted">পাসওয়ার্ড আছে?</span> <button class="lnk" data-to="pw">পাসওয়ার্ড দিয়ে ঢুকুন</button></div>
+    <p class="auth-note">নতুন হলে Google বা কোড দিয়ে ঢুকলেই অ্যাকাউন্ট খুলে যাবে, আলাদা করে খুলতে হবে না।</p>`;
+  if(L.step === 'code') c.innerHTML = `
+    <div class="auth-ic">${MAIL_ICON}</div>
+    <h1>ইমেল দেখুন</h1><p class="muted"><b style="color:var(--ink)">${esc(L.email)}</b>-এ একটা কোড পাঠিয়েছি। কোডটা নিচে বসান।</p>
+    <label for="aCode">কোড</label><input id="aCode" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••">
+    <button class="pri full" id="aVerify">ঢুকুন</button>
+    <div class="auth-alt"><button class="lnk" id="aResend" disabled>আবার কোড পাঠান</button><span class="muted" id="aWait"></span></div>
+    <p class="auth-note">মেল না এলে <b>Spam</b> ফোল্ডারটাও দেখুন।</p>
+    ${back('start','অন্য ইমেল')}`;
+  if(L.step === 'pw') c.innerHTML = `
+    <h1>পাসওয়ার্ড দিয়ে ঢুকুন</h1><p class="muted">যাঁরা আগে পাসওয়ার্ড বানিয়েছেন।</p>
+    ${emailField}
+    <div class="pwrow"><label for="aPw">পাসওয়ার্ড</label><button class="lnk" data-to="forgot">পাসওয়ার্ড ভুলে গেছি?</button></div>
+    <div class="pwbox"><input id="aPw" type="password" autocomplete="current-password"><button class="eye" id="aEye" type="button" aria-label="পাসওয়ার্ড দেখুন">দেখুন</button></div>
+    <button class="pri full" id="aIn">ঢুকুন</button>
+    ${back('start','কোড বা Google দিয়ে ঢুকুন')}`;
+  if(L.step === 'forgot') c.innerHTML = `
+    <h1>পাসওয়ার্ড ভুলে গেছেন?</h1><p class="muted">ইমেল দিন। নতুন পাসওয়ার্ড বানানোর লিঙ্ক পাঠিয়ে দেব।</p>
+    ${emailField}
+    <button class="pri full" id="aReset">লিঙ্ক পাঠান</button>
+    <p class="auth-note">অথবা পাসওয়ার্ড ছাড়াই ঢুকতে পারেন: <button class="lnk" data-to="start">কোড দিয়ে ঢুকুন</button></p>
+    ${back('pw','ফিরে যান')}`;
+  if(L.step === 'sent') c.innerHTML = `
+    <div class="auth-ic">${MAIL_ICON}</div>
+    <h1>লিঙ্ক পাঠানো হয়েছে</h1>
+    <p class="muted"><b style="color:var(--ink)">${esc(L.email)}</b>-এ একটা মেল গেছে (এই ইমেলে অ্যাকাউন্ট থাকলে)। মেলের লিঙ্কে চাপুন, তারপর নতুন পাসওয়ার্ড দিন।</p>
+    <p class="auth-note">মেল না এলে <b>Spam</b> ফোল্ডার দেখুন। লিঙ্ক একবারই কাজ করে, কিছুক্ষণ পরে বাতিল হয়ে যায়।</p>
+    ${back('start','লগইনে ফিরুন')}`;
+
+  c.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const e = document.getElementById('aEm'); if(e) L.email = e.value.trim(); L.step = b.dataset.to; drawAuth(); });
+  const em = () => { const e = document.getElementById('aEm'); L.email = e.value.trim(); if(!okEmail(L.email)){ toast('ঠিক ইমেল লিখুন'); e.focus(); return null; } return L.email; };
+  const onEnter = (id, fn) => { const el = document.getElementById(id); if(el) el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); fn(); } }); };
+
+  if(L.step === 'start'){
+    aG.onclick = async () => { busy(aG,true); const {error} = await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo: BASE}}); if(error){ busy(aG,false); toast(authMsg(error)); } };
+    const send = async () => { if(!em()) return; busy(aSend,true); aSend.textContent = 'পাঠানো হচ্ছে…';
+      const {error} = await sb.auth.signInWithOtp({email: L.email, options:{shouldCreateUser:true, emailRedirectTo: BASE}});
+      if(error){ busy(aSend,false); aSend.textContent = 'কোড পাঠান'; return toast(authMsg(error)); }
+      L.wait = Date.now() + 60000; L.step = 'code'; drawAuth(); };
+    aSend.onclick = send; onEnter('aEm', send);
+    setTimeout(() => { const e = document.getElementById('aEm'); if(e && !e.value && window.innerWidth > 700) e.focus(); }, 50);
+  }
+  if(L.step === 'code'){
+    const verify = async () => { const t = aCode.value.replace(/\D/g, ''); if(t.length < 6) return toast('পুরো কোডটা বসান');
+      busy(aVerify,true); aVerify.textContent = 'দেখা হচ্ছে…';
+      const {error} = await sb.auth.verifyOtp({email: L.email, token: t, type:'email'});
+      if(error){ busy(aVerify,false); aVerify.textContent = 'ঢুকুন'; aCode.select(); return toast(authMsg(error)); }
+      L.step = 'start'; };
+    aVerify.onclick = verify; onEnter('aCode', verify);
+    aCode.addEventListener('input', () => { aCode.value = aCode.value.replace(/\D/g, ''); });
+    const tick = () => { const left = Math.ceil((L.wait - Date.now()) / 1000); const w = document.getElementById('aWait'); if(!w) return clearInterval(L.timer);
+      if(left > 0){ aResend.disabled = true; w.textContent = ` ${left} সেকেন্ড পরে`; } else { aResend.disabled = false; w.textContent = ''; clearInterval(L.timer); } };
+    tick(); L.timer = setInterval(tick, 1000);
+    aResend.onclick = async () => { busy(aResend,true);
+      const {error} = await sb.auth.signInWithOtp({email: L.email, options:{shouldCreateUser:true, emailRedirectTo: BASE}});
+      if(error){ busy(aResend,false); return toast(authMsg(error)); }
+      toast('নতুন কোড পাঠানো হয়েছে'); L.wait = Date.now() + 60000; tick(); L.timer = setInterval(tick, 1000); };
+    setTimeout(() => aCode.focus(), 50);
+  }
+  if(L.step === 'pw'){
+    aEye.onclick = () => { const on = aPw.type === 'password'; aPw.type = on ? 'text' : 'password'; aEye.textContent = on ? 'লুকান' : 'দেখুন'; };
+    const login = async () => { if(!em()) return; if(!aPw.value) return toast('পাসওয়ার্ড লিখুন');
+      busy(aIn,true); const {error} = await sb.auth.signInWithPassword({email: L.email, password: aPw.value});
+      if(error){ busy(aIn,false); toast(authMsg(error)); } };
+    aIn.onclick = login; onEnter('aPw', login); onEnter('aEm', () => aPw.focus());
+  }
+  if(L.step === 'forgot'){
+    const reset = async () => { if(!em()) return; busy(aReset,true); aReset.textContent = 'পাঠানো হচ্ছে…';
+      const {error} = await sb.auth.resetPasswordForEmail(L.email, {redirectTo: BASE + '?reset=1'});
+      if(error){ busy(aReset,false); aReset.textContent = 'লিঙ্ক পাঠান'; return toast(authMsg(error)); }
+      L.step = 'sent'; drawAuth(); };
+    aReset.onclick = reset; onEnter('aEm', reset);
+  }
+}
+// রিসেটের লিঙ্ক থেকে এলে: নতুন পাসওয়ার্ড
+function renderNewPassword(){
+  app.innerHTML = `<div class="auth one"><div class="auth-box"><div class="auth-card">
+    <div class="auth-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4F6BED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h1>নতুন পাসওয়ার্ড দিন</h1><p class="muted">${esc(S.user?.email || '')}</p>
+    <label for="np1">নতুন পাসওয়ার্ড (অন্তত ৮ অক্ষর)</label><div class="pwbox"><input id="np1" type="password" autocomplete="new-password"><button class="eye" id="npEye" type="button">দেখুন</button></div>
+    <label for="np2">আবার লিখুন</label><input id="np2" type="password" autocomplete="new-password">
+    <button class="pri full" id="npSave">পাসওয়ার্ড সেভ করুন</button>
+    <p class="auth-note"><button class="lnk" id="npSkip">এখন নয়, সোজা অ্যাপে যান</button></p>
+  </div></div></div>`;
+  npEye.onclick = () => { const on = np1.type === 'password'; np1.type = np2.type = on ? 'text' : 'password'; npEye.textContent = on ? 'লুকান' : 'দেখুন'; };
+  npSave.onclick = async () => {
+    if(np1.value.length < 8) return toast('অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন');
+    if(np1.value !== np2.value) return toast('দুটো পাসওয়ার্ড মিলছে না');
+    busy(npSave,true);
+    const {error} = await sb.auth.updateUser({password: np1.value});
+    busy(npSave,false);
+    if(error) return toast(authMsg(error));
+    S.recovery = false; toast('নতুন পাসওয়ার্ড সেভ হয়েছে ✓'); start().catch(fail);
+  };
+  npSkip.onclick = () => { S.recovery = false; start().catch(fail); };
 }
 document.getElementById('logoutBtn').onclick = () => sb.auth.signOut();
 document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => b.dataset.go ? go(b.dataset.go) : b.dataset.act === 'ai' ? openChat() : sb.auth.signOut());
@@ -1255,7 +1454,17 @@ function renderFirm(){
     <label for="fn">ফার্মের নাম</label><input id="fn" value="${esc(f.firm_name)}">
     <label for="fa">ঠিকানা</label><input id="fa" value="${esc(f.firm_address)}">
     <div class="grid2"><div><label for="fg">GSTIN</label><input id="fg" value="${esc(f.gstin)}"></div><div><label for="fp">PAN</label><input id="fp" value="${esc(f.pan)}"></div></div>
-    <div class="row" style="margin-top:12px"><button class="pri" id="fs">সেভ করুন</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="pri" id="fs">সেভ করুন</button></div></div>
+    <div class="card"><h2>পাসওয়ার্ড</h2><p class="muted">Google বা কোড দিয়ে ঢুকলে পাসওয়ার্ড লাগে না। চাইলে একটা বানিয়ে রাখতে পারেন, তাহলে পাসওয়ার্ড দিয়েও ঢুকতে পারবেন।</p>
+    <div class="grid2"><div><label for="sp1">নতুন পাসওয়ার্ড (অন্তত ৮ অক্ষর)</label><input id="sp1" type="password" autocomplete="new-password"></div><div><label for="sp2">আবার লিখুন</label><input id="sp2" type="password" autocomplete="new-password"></div></div>
+    <div class="row" style="margin-top:12px"><button id="spSave">পাসওয়ার্ড সেভ করুন</button></div></div>`;
+  spSave.onclick = async () => {
+    if(sp1.value.length < 8) return toast('অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন');
+    if(sp1.value !== sp2.value) return toast('দুটো পাসওয়ার্ড মিলছে না');
+    busy(spSave,true); const {error} = await sb.auth.updateUser({password: sp1.value}); busy(spSave,false);
+    if(error) return toast(authMsg(error));
+    sp1.value = sp2.value = ''; toast('পাসওয়ার্ড সেভ হয়েছে ✓');
+  };
   fs.onclick = async () => {
     busy(fs,true);
     const {data, error} = await sb.auth.updateUser({data:{firm_name:fn.value.trim(), firm_address:fa.value.trim(), gstin:fg.value.trim().toUpperCase(), pan:fp.value.trim().toUpperCase()}});

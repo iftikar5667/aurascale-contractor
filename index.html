@@ -592,6 +592,43 @@ a.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 @media (max-width:560px){.hjtool{display:grid!important;grid-template-columns:1fr 1fr}.hjtool select{grid-column:1/-1;order:-1}}
 @media (max-width:899px){.hjbar{padding-right:86px}.hjbar .pri{white-space:nowrap}}
 @media (max-width:560px){.hjbar{flex-wrap:wrap;gap:8px}.hjbar>div{flex:1 1 100%}.hjbar .pri{flex:1}}
+
+/* AI চ্যাটের পেছনের পর্দা: বাইরে চাপলে বন্ধ */
+.chat-bg{position:fixed;inset:0;z-index:19;background:rgba(30,36,51,.18);animation:mFade .18s ease both}
+.chat-bg.closing{animation:mFadeOut .15s ease both}
+@media (prefers-reduced-motion: reduce){.chat-bg,.chat-bg.closing{animation:none}}
+/* বাঁদিকের মেনু: সরু, হালকা স্ক্রলবার */
+nav.bottom{scrollbar-width:thin;scrollbar-color:#D5DBE7 transparent}
+nav.bottom::-webkit-scrollbar{width:6px}nav.bottom::-webkit-scrollbar-thumb{background:#D5DBE7;border-radius:6px}nav.bottom::-webkit-scrollbar-track{background:transparent}
+@media (min-width:900px){nav.bottom button{min-height:38px!important;font-size:14.5px}.ngl{padding:10px 14px 2px}.side-brand{padding-bottom:14px!important}}
+
+/* চ্যাট: ফোনে নিচ থেকে ওঠা শিট, ওপরে চাপলে বন্ধ */
+.chat-grab{display:none}
+@media (max-width:759px){
+  .chat{top:9vh;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px -10px rgba(16,24,40,.35);overflow:hidden}
+  .chat-grab{display:flex;justify-content:center;padding:10px 0 2px;cursor:grab;touch-action:none}
+  .chat-grab i{width:44px;height:5px;border-radius:5px;background:#CBD2E0}
+  .chat-head{padding-top:2px}
+  .chat-bg{background:rgba(30,36,51,.4)}
+}
+.chat-bg{cursor:pointer}
+
+.bulkways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}
+.bway{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:16px;background:#F5F7FD;border:1px solid #E1E6F5;min-height:auto}
+.bway span{font-size:24px}.bway b{font-size:15px}.bway small{font-size:12px;color:var(--muted);line-height:1.5}
+.bway:hover{border-color:var(--acc)}.bway.on{background:#FDECEC;border-color:#E5484D}.bway.off{opacity:.55}
+.bwlive{margin-top:8px;padding:8px 12px;border-radius:10px;background:#FDECEC;color:#B42318;font-size:14px}
+.bulkall{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--acc-bg);border-radius:14px;padding:10px 12px;margin:12px 0}
+.bulkall span{font-size:13px;font-weight:600;color:var(--acc)}.bulkall input{width:auto;flex:1;min-width:110px;min-height:40px}.bulkall button{min-height:40px}
+.brows{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:24px 1.4fr 1fr 1fr .7fr;gap:6px;align-items:center}
+.brow input{min-height:40px;padding:6px 8px;font-size:14px}.brow input[type=checkbox]{width:20px;min-height:20px}
+.brow .chip{grid-column:2/-1}.brow.skip input:not([type=checkbox]){opacity:.45}
+@media (max-width:640px){.bulkways{grid-template-columns:1fr}.brow{grid-template-columns:24px 1fr 1fr;background:#F7F8FB;border-radius:12px;padding:8px}.brow input[type=checkbox]{grid-row:1/4;align-self:start;margin-top:10px}.brow input[data-bf=name],.brow input[data-bf=phone]{grid-column:2/-1}.brow input[data-bf=skill]{grid-column:2}.brow input[data-bf=daily_wage]{grid-column:3}}
+nav.bottom{scrollbar-width:thin;scrollbar-color:transparent transparent}
+nav.bottom:hover{scrollbar-color:#D5DBE7 transparent}
+nav.bottom::-webkit-scrollbar{width:6px}nav.bottom::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}
+nav.bottom:hover::-webkit-scrollbar-thumb{background:#D5DBE7}
 /* ---- প্রিন্ট / PDF ---- */
 .print-only{display:none}
 @media print{
@@ -1061,6 +1098,7 @@ function openChat(){
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'AI সহকারী');
   if(fab){ const r = fab.getBoundingClientRect(); el.style.transformOrigin = `${r.left + r.width/2}px ${r.top + r.height/2}px`; }
   el.innerHTML = `
+    <div class="chat-grab" id="chGrab" aria-hidden="true"><i></i></div>
     <div class="chat-head"><button id="chClose" aria-label="ছোট করুন">⌄ ছোট করুন</button><b>AI সহকারী</b><button id="chNew">নতুন কথা</button></div>
     <div class="msgs" id="chMsgs"><div class="msgs-in" id="chList"></div></div>
     <div class="composer" id="chComposer">
@@ -1081,9 +1119,21 @@ function openChat(){
       </div>
       <input type="file" id="chFile" accept="image/*" class="hide">
     </div>`;
+  const bg = document.createElement('div'); bg.className = 'chat-bg'; bg.id = 'chatBg';
+  bg.addEventListener('pointerdown', e => { e.preventDefault(); bg._down = true; });
+  bg.addEventListener('pointerup', () => { if(bg._down) closeChat(); });
+  bg.addEventListener('click', () => closeChat());
+  document.body.appendChild(bg);
   document.body.appendChild(el);
+  CH.onKey = e => { if(e.key === 'Escape' && !document.querySelector('.modal-bg')) closeChat(); };
+  document.addEventListener('keydown', CH.onKey);
   if(fab) fab.classList.add('hide');
   chClose.onclick = closeChat;
+  (() => { const g = document.getElementById('chGrab'); let y0 = null;
+    g.addEventListener('pointerdown', e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+    g.addEventListener('pointermove', e => { if(y0 === null) return; const d = Math.max(0, e.clientY - y0); el.style.transform = `translateY(${d}px)`; });
+    const up = e => { if(y0 === null) return; const d = e.clientY - y0; y0 = null; el.style.transition = 'transform .18s ease'; if(d > 90) closeChat(); else el.style.transform = ''; };
+    g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); })();
   chNew.onclick = () => { CH.msgs = []; CH.img = null; drawThumb(); drawMsgs(); };
   chCam.onclick = () => chFile.click();
   chFile.onchange = () => { const f = chFile.files[0]; chFile.value = ''; if(f) loadImage(f); };
@@ -1096,11 +1146,14 @@ function openChat(){
   chCancel.onclick = () => endVoice(false);
   chDone.onclick = () => endVoice(true);
   chPause.onclick = () => CH.paused ? resumeVoice() : pauseVoice();
-  el.addEventListener('keydown', e => { if(e.key === 'Escape') closeChat(); });
+  if(CH.draft){ chText.value = CH.draft; CH.draft = ''; autoGrow(); updateSend(); }
   drawThumb(); drawMsgs(); setTimeout(() => chText.focus(), 60);
 }
 function closeChat(){
   endVoice(true);
+  const t = document.getElementById('chText'); if(t && t.value.trim()) CH.draft = t.value;
+  if(CH.onKey){ document.removeEventListener('keydown', CH.onKey); CH.onKey = null; }
+  const bg = document.getElementById('chatBg'); if(bg){ bg.classList.add('closing'); setTimeout(() => bg.remove(), 160); }
   const el = document.getElementById('chat');
   const fab = document.getElementById('fab');
   if(el){ el.classList.add('closing'); setTimeout(() => el.remove(), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160); }
@@ -1862,7 +1915,7 @@ async function renderLabour(){
   const qq = LB.q.trim().toLowerCase();
   const shown = rows.filter(r => (!LB.skill || r.skill === LB.skill) && (!qq || [r.name, r.phone, r.area, r.skill].join(' ').toLowerCase().includes(qq)));
   app.innerHTML = `${aiBox()}
-  <div class="pghead"><div><h1>শ্রমিক</h1><p class="muted">${rows.length}জন শ্রমিকের নম্বর। এক চাপে ফোন বা WhatsApp।</p></div><button class="pri" id="lbAdd">+ শ্রমিক যোগ করুন</button></div>
+  <div class="pghead"><div><h1>শ্রমিক</h1><p class="muted">${rows.length}জন শ্রমিকের নম্বর। এক চাপে ফোন বা WhatsApp।</p></div><div class="row"><button class="ghost" id="lbBulk">⚡ একসাথে অনেকজন</button><button class="pri" id="lbAdd">+ শ্রমিক যোগ করুন</button></div></div>
   ${rows.length ? `<div class="toolbar"><div class="search">${SEARCH_ICO}<input id="lbQ" placeholder="নাম, নম্বর বা এলাকা খুঁজুন" value="${esc(LB.q)}"></div></div>
   <div class="fchips"><button class="${LB.skill ? '' : 'on'}" data-sk="">সবাই <b>${rows.length}</b></button>${skillsHave.map(k => `<button class="${LB.skill === k ? 'on' : ''}" data-sk="${esc(k)}">${esc(k)} <b>${rows.filter(r => r.skill === k).length}</b></button>`).join('')}</div>` : ''}
   ${shown.length ? `<div class="cgrid">${shown.map(r => `<div class="ccard">
@@ -1874,6 +1927,7 @@ async function renderLabour(){
     </div>`).join('')}</div>`
     : `<div class="card empty"><div style="font-size:18px;color:var(--ink);font-weight:700">${rows.length ? 'কিছু পাওয়া গেল না' : 'এখনো কোনো শ্রমিক নেই'}</div><p>${rows.length ? 'অন্য কিছু লিখে খুঁজুন।' : '"+ শ্রমিক যোগ করুন" চেপে প্রথম জনকে যোগ করুন।'}</p></div>`}`;
   lbAdd.onclick = () => labourForm({});
+  lbBulk.onclick = () => bulkLabour(rows);
   const lq = document.getElementById('lbQ');
   if(lq) lq.oninput = () => { LB.q = lq.value; const pos = lq.selectionStart; renderLabour().then(() => { const n = document.getElementById('lbQ'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } }); };
   document.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { LB.skill = b.dataset.sk; renderLabour(); });
@@ -1894,7 +1948,7 @@ function labourForm(r){
   m.foot.innerHTML = '<button id="l_c">বাতিল</button><button class="pri" id="l_save">সেভ করুন</button>';
   l_c.onclick = () => closeModal();
   l_p.oninput = () => { l_p.value = l_p.value.replace(/\D/g, '').slice(0, 10); };
-  setTimeout(() => l_n.focus(), 50);
+  setTimeout(() => { if(document.querySelector('.modal')?.contains(document.activeElement)) return; l_n.focus(); }, 50);
   l_save.onclick = async () => {
     const row = {name:l_n.value.trim(), phone:l_p.value.trim() || null, skill:l_s.value.trim() || null, daily_wage: l_w.value === '' ? null : Number(l_w.value), area:l_a.value.trim() || null, notes:l_o.value.trim() || null};
     if(!row.name) return toast('নাম লিখুন');
@@ -1903,6 +1957,106 @@ function labourForm(r){
     try{ if(r.id) await q(sb.from('labourers').update(row).eq('id', r.id)); else await q(sb.from('labourers').insert(row));
       closeModal(true); toast('সেভ হয়েছে'); renderLabour(); }catch(e){ busy(l_save,false); fail(e); }
   };
+}
+
+
+// ---------- একসাথে অনেক শ্রমিক: ফোনের কন্টাক্ট / বলে / লিখে ----------
+const BN_DIG = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+const SKILL_KEYS = [['রড','রড মিস্ত্রি'],['কাঠ','কাঠমিস্ত্রি'],['রং','রং মিস্ত্রি'],['রঙ','রং মিস্ত্রি'],['ইলেক','ইলেকট্রিশিয়ান'],['বিদ্যুৎ','ইলেকট্রিশিয়ান'],['প্লাম্ব','প্লাম্বার'],['কল মিস্ত্রি','প্লাম্বার'],['ড্রাইভার','ড্রাইভার'],['অপারেটর','মেশিন অপারেটর'],['মুন্সি','সুপারভাইজার / মুন্সি'],['সুপারভাইজার','সুপারভাইজার / মুন্সি'],['যোগাড়','যোগাড়ে (হেল্পার)'],['জোগাড়','যোগাড়ে (হেল্পার)'],['হেল্পার','যোগাড়ে (হেল্পার)'],['লেবার','যোগাড়ে (হেল্পার)'],['রাজমিস্ত্রি','রাজমিস্ত্রি'],['মিস্ত্রি','রাজমিস্ত্রি'],
+  ['carpent','কাঠমিস্ত্রি'],['paint','রং মিস্ত্রি'],['electric','ইলেকট্রিশিয়ান'],['plumb','প্লাম্বার'],['driver','ড্রাইভার'],['operator','মেশিন অপারেটর'],['helper','যোগাড়ে (হেল্পার)'],['labour','যোগাড়ে (হেল্পার)'],['labor','যোগাড়ে (হেল্পার)'],['mason','রাজমিস্ত্রি'],['mistri','রাজমিস্ত্রি']];
+const BN_NUMW = {'এক':1,'দু':2,'দুই':2,'তিন':3,'চার':4,'পাঁচ':5,'ছয়':6,'ছ':6,'সাত':7,'আট':8,'নয়':9,'ন':9};
+function bnWordsToNum(t){
+  return t.replace(/(সাড়ে\s*)?(এক|দুই|দু|তিন|চার|পাঁচ|ছয়|ছ|সাত|আট|নয়|ন)\s*শো/g, (m, half, w) => String(BN_NUMW[w] * 100 + (half ? 50 : 0)))
+          .replace(/(সাড়ে\s*)?(এক\s*)?হাজার/g, (m, half) => String(half ? 1500 : 1000));
+}
+function parseLabourText(text){
+  const parts = bnWordsToNum(BN_DIG(text)).replace(/পরের\s*জন(?:ের)?|তারপর|এরপর|next/gi, '\n').split(/[\n;।|]+|,(?=\s*[^\d\s])/).map(t => t.trim().replace(/^\d{1,2}\s*[.)]\s*/, '')).filter(Boolean);
+  return parts.map(t => {
+    let phone = '', wage = null, skill = '';
+    const ph = t.match(/(?<!\d)(?:\+?91[\s-]?|0)?([6-9](?:[\s-]?\d){9})(?!\d)/);
+    if(ph){ phone = ph[1].replace(/\D/g, ''); t = t.replace(ph[0], ' '); }
+    const lw = t.toLowerCase();
+    for(const [k, v] of SKILL_KEYS){ if(lw.includes(k)){ skill = v; break; } }
+    if(skill) t = t.split(/\s+/).filter(wd => !SKILL_KEYS.some(([k]) => wd.toLowerCase().includes(k)) && !/^(মিস্ত্রি|মিস্ত্রী|ওয়ালা)$/.test(wd)).join(' ');
+    const w = t.match(/(?<!\d)(\d{2,5})(?!\d)/); if(w){ wage = Number(w[1]); t = t.replace(w[0], ' '); }
+    const name = t.replace(/(নাম|নম্বর|নাম্বার|ফোন|মোবাইল|রোজ|টাকা|মজুরি|কাজ|করে|দিন|₹|rs\.?|:|,|-)/gi, ' ').replace(/\s+/g, ' ').trim();
+    return {name, phone, skill, daily_wage: wage, ok: !!name};
+  }).reduce((out, r) => {
+    const prev = out[out.length - 1];
+    if(!r.name && prev && (!r.phone || !prev.phone)){ prev.phone ||= r.phone; prev.skill ||= r.skill; prev.daily_wage ??= r.daily_wage; return out; }
+    if(r.name || r.phone) out.push(r); return out;
+  }, []);
+}
+function bulkLabour(existing){
+  const canContacts = 'contacts' in navigator && 'ContactsManager' in window;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const m = openModal('একসাথে অনেক শ্রমিক যোগ করুন');
+  let rec = null, list = [];
+  const have = new Set(existing.map(r => digits10(r.phone)).filter(Boolean));
+  const step1 = () => {
+    m.body.innerHTML = `<div class="bulkways">
+      <button class="bway ${canContacts ? '' : 'off'}" id="bwC"><span>📱</span><b>ফোনের কন্টাক্ট থেকে</b><small>${canContacts ? 'ফোনবুক খুলবে, একসাথে যতজন খুশি টিক দিন' : 'শুধু Android ফোনের Chrome-এ চলে'}</small></button>
+      <button class="bway ${SR ? '' : 'off'}" id="bwV"><span>🎤</span><b>মুখে বলুন</b><small>"হাসান রাজমিস্ত্রি আটশো টাকা ৯৮৭…, পরের জন বিকাশ যোগাড়ে…"</small></button>
+    </div>
+    <label for="bwT">অথবা লিখুন / WhatsApp থেকে পেস্ট করুন — এক লাইনে একজন</label>
+    <textarea id="bwT" rows="6" placeholder="হাসান শেখ রাজমিস্ত্রি 800 9876543210&#10;বিকাশ মণ্ডল যোগাড়ে 500 9123456789&#10;আনোয়ার 9000011111">${esc(m._text || '')}</textarea>
+    <div class="muted" style="font-size:13px;margin-top:6px">নাম, কাজ, রোজ আর নম্বর যে কোনো ক্রমে লিখলেই হবে — অ্যাপ নিজে আলাদা করে নেবে। পরের পাতায় মিলিয়ে নিতে পারবেন।</div>
+    <div id="bwLive" class="bwlive hide"></div>`;
+    m.foot.innerHTML = '<button id="bwX">বাতিল</button><button class="pri" id="bwNext">পরের ধাপ →</button>';
+    $('bwX').onclick = () => { if(rec) rec.stop(); closeModal(); };
+    $('bwNext').onclick = () => { if(rec) rec.stop(); m._text = $('bwT').value; list = parseLabourText(m._text); if(!list.length) return toast('কিছু লেখা নেই'); step2(); };
+    $('bwC').onclick = async () => {
+      if(!canContacts) return toast('ফোনবুক থেকে বাছাই শুধু Android ফোনের Chrome-এ চলে। এখানে লিখে বা বলে দিন।');
+      try{
+        const cs = await navigator.contacts.select(['name', 'tel'], {multiple:true});
+        list = cs.map(c => ({name: (c.name && c.name[0]) || '', phone: digits10((c.tel || [])[0] || '').slice(-10), skill:'', daily_wage:null, ok:true})).filter(r => r.name || r.phone);
+        if(list.length) step2();
+      }catch(e){ toast('ফোনবুক খোলা গেল না'); }
+    };
+    $('bwV').onclick = () => {
+      if(!SR) return toast('এই ব্রাউজারে বলে লেখা চলে না। Chrome ব্যবহার করুন।');
+      if(rec){ rec.stop(); return; }
+      rec = new SR(); rec.lang = 'bn-IN'; rec.continuous = true; rec.interimResults = true;
+      const base = $('bwT').value ? $('bwT').value.replace(/\s*$/, '\n') : '';
+      let fin = '';
+      $('bwV').classList.add('on'); $('bwV').querySelector('b').textContent = 'শুনছি… থামাতে চাপুন'; $('bwLive').classList.remove('hide');
+      rec.onresult = e => { let inter = ''; for(let i = e.resultIndex; i < e.results.length; i++){ const t = e.results[i][0].transcript; if(e.results[i].isFinal) fin += t + ' '; else inter += t; }
+        $('bwT').value = base + fin; $('bwLive').textContent = inter || '…'; };
+      rec.onend = () => { rec = null; const b = $('bwV'); if(b){ b.classList.remove('on'); b.querySelector('b').textContent = 'মুখে বলুন'; } const l = $('bwLive'); if(l) l.classList.add('hide'); };
+      rec.onerror = ev => { if(ev.error === 'not-allowed') toast('মাইকের অনুমতি দিন'); };
+      try{ rec.start(); }catch(e){}
+    };
+  };
+  const step2 = () => {
+    list.forEach(r => { if(r.phone && have.has(r.phone)){ r.dup = true; r.ok = false; } });
+    const draw = () => {
+      m.body.innerHTML = `<div class="bulkall"><span>সবার জন্য একসাথে:</span><input id="baS" list="skillList" placeholder="কাজ"><input id="baW" type="number" inputmode="decimal" placeholder="রোজ ₹"><button id="baGo">বসান</button><datalist id="skillList">${SKILLS.map(k => `<option value="${esc(k)}">`).join('')}</datalist></div>
+        <div class="brows">${list.map((r, i) => `<div class="brow ${r.ok ? '' : 'skip'}">
+          <input type="checkbox" data-bi="${i}" ${r.ok ? 'checked' : ''} aria-label="যোগ করুন">
+          <input data-bf="name" data-bi="${i}" value="${esc(r.name)}" placeholder="নাম">
+          <input data-bf="phone" data-bi="${i}" value="${esc(r.phone)}" inputmode="numeric" maxlength="10" placeholder="মোবাইল">
+          <input data-bf="skill" data-bi="${i}" value="${esc(r.skill)}" list="skillList" placeholder="কাজ">
+          <input data-bf="daily_wage" data-bi="${i}" value="${esc(r.daily_wage ?? '')}" type="number" inputmode="decimal" placeholder="রোজ ₹">
+          ${r.dup ? '<span class="chip st-submitted">আগে থেকেই আছে</span>' : ''}</div>`).join('')}</div>`;
+      m.foot.innerHTML = `<button id="bwBack">← ফিরে যান</button><button class="pri" id="bwSave">${list.filter(r => r.ok).length}জনকে যোগ করুন</button>`;
+      const cnt = () => { $('bwSave').textContent = `${list.filter(r => r.ok).length}জনকে যোগ করুন`; };
+      m.body.querySelectorAll('input[type=checkbox][data-bi]').forEach(c => c.onchange = () => { list[c.dataset.bi].ok = c.checked; c.closest('.brow').classList.toggle('skip', !c.checked); cnt(); });
+      m.body.querySelectorAll('[data-bf]').forEach(inp => inp.oninput = () => { const r = list[inp.dataset.bi]; let v = inp.value; if(inp.dataset.bf === 'phone'){ v = inp.value = v.replace(/\D/g, '').slice(0, 10); } r[inp.dataset.bf] = inp.dataset.bf === 'daily_wage' ? (v === '' ? null : Number(v)) : v; });
+      $('baGo').onclick = () => { const sk = $('baS').value.trim(), w = $('baW').value; list.forEach(r => { if(!r.ok) return; if(sk) r.skill = sk; if(w !== '') r.daily_wage = Number(w); }); draw(); };
+      $('bwBack').onclick = step1;
+      $('bwSave').onclick = async () => {
+        const rowsIn = list.filter(r => r.ok);
+        if(!rowsIn.length) return toast('কাউকে বাছা হয়নি');
+        const bad = rowsIn.find(r => !r.name.trim() || (r.phone && digits10(r.phone).length !== 10));
+        if(bad) return toast(!bad.name.trim() ? 'সবার নাম দিন' : `${bad.name}-এর নম্বর ১০ অঙ্কের দিন`);
+        const b = $('bwSave'); busy(b, true);
+        try{ await q(sb.from('labourers').insert(rowsIn.map(r => ({name: r.name.trim(), phone: r.phone || null, skill: (r.skill || '').trim() || null, daily_wage: r.daily_wage ?? null}))));
+          closeModal(true); toast(`${rowsIn.length}জন শ্রমিক যোগ হয়েছে ✓`); renderLabour(); }catch(e){ busy(b, false); fail(e); }
+      };
+    };
+    draw();
+  };
+  step1();
 }
 
 // ---------- পঞ্চায়েত: জেলা → ব্লক → অঞ্চল ----------
@@ -1979,7 +2133,7 @@ function panchayatForm(r, rows){
   p_d.onchange = () => { p_do.classList.toggle('hide', p_d.value !== '__other'); if(p_d.value === '__other') p_do.focus(); fillBlocks(); };
   p_do.oninput = fillBlocks; fillBlocks();
   document.querySelectorAll('.modal .phbox input').forEach(i => i.oninput = () => { i.value = i.value.replace(/\D/g, '').slice(0, 10); });
-  setTimeout(() => (r.district ? (r.block ? p_g : p_b) : p_d).focus(), 50);
+  setTimeout(() => { if(document.querySelector('.modal')?.contains(document.activeElement)) return; (r.district ? (r.block ? p_g : p_b) : p_d).focus(); }, 50);
   p_save.onclick = async () => {
     const row = {district: distVal(), block: p_b.value.trim(), gp_name: p_g.value.trim(), office_phone: p_off.value || null,
       pradhan_name: p_pn.value.trim() || null, pradhan_phone: p_pp.value || null, sahayak_name: p_sn.value.trim() || null, sahayak_phone: p_sp.value || null,
@@ -2029,7 +2183,7 @@ function formModal(title, fields, vals, onSave, saveLabel = 'সেভ করু
   m.foot.innerHTML = `<button id="fm_cancel">বাতিল</button><button class="pri" id="fm_save">${saveLabel}</button>`;
   $('fm_cancel').onclick = () => closeModal();
   m.body.querySelectorAll('.phbox input').forEach(i => i.oninput = () => { i.value = i.value.replace(/\D/g, '').slice(0, 10); });
-  setTimeout(() => { const first = m.body.querySelector('input:not([type=file]):not([type=checkbox]),select'); if(first) first.focus(); }, 50);
+  setTimeout(() => { if(m.body.contains(document.activeElement)) return; const first = m.body.querySelector('input:not([type=file]):not([type=checkbox]),select'); if(first) first.focus(); }, 50);
   const read = () => { const r = {}; for(const x of fields){ const el = $('fm_' + x.k);
       if(x.type === 'file') r[x.k] = el.files[0] || null;
       else if(x.type === 'check') r[x.k] = el.checked;
@@ -2532,4 +2686,3 @@ boot().catch(fail).finally(() => window.hideSplash && hideSplash());
 </script>
 </body>
 </html>
-  

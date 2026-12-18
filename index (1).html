@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuraScale Build — ঠিকাদারের বিল</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ===== শুধু এই দুটো লাইন বদলাবেন (Supabase → Project Settings → API) =====
+  // anon / publishable key টা ব্রাউজারের জন্যই বানানো, এটা খোলা থাকতে পারে।
+  // service_role / secret key কখনো এখানে বসাবেন না।
+  const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+  const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+</script>
+<style>
+:root{--bg:#F3F1EC;--card:#fff;--ink:#1C1A17;--muted:#5F5A52;--line:#E4E0D8;--acc:#B4410C;--acc-bg:#FBEDE5;--ok:#1F7A4D;--ok-bg:#E6F4EC;--warn:#8A5A00;--warn-bg:#FFF3D6;--bad:#B42318;--bad-bg:#FDECEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali",Inter,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--acc)}
+header.top{background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+.brand{font-family:Inter,sans-serif;font-weight:800;font-size:18px}.brand span{color:#F08A4B}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 14px 100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+button.danger{color:var(--bad);border-color:#F2C1BB}
+button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{font:inherit;width:100%;min-height:44px;padding:8px 10px;border:1px solid #CFC9BE;border-radius:10px;background:#fff;color:var(--ink)}
+label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:8px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
+.st-draft{background:#EEE;color:#444}.st-submitted{background:var(--warn-bg);color:var(--warn)}.st-passed{background:#E3EEFB;color:#1F4E8C}.st-paid{background:var(--ok-bg);color:var(--ok)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-size:12px;color:var(--muted)}
+.tbl .r{text-align:right}
+.scroll{overflow-x:auto}
+.list-item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list-item:last-child{border-bottom:0}
+.ai{background:var(--ink);color:#fff;border:0}
+.ai textarea{background:#2A2723;color:#fff;border-color:#4A443C;min-height:64px}
+.ai .muted{color:#BDB5A8}
+.confirm{border:2px solid var(--acc);background:var(--acc-bg)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{white-space:nowrap}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px;z-index:5}
+nav.bottom button{border:0;background:transparent;min-width:72px;font-size:14px}
+nav.bottom button.on{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:9;max-width:90%}
+.ded td{color:var(--muted)}
+.big{font-size:22px;font-weight:800}
+.hide{display:none!important}
+/* ---- প্রিন্ট / PDF ---- */
+.print-only{display:none}
+@media print{
+  header.top,nav.bottom,.no-print,.toast{display:none!important}
+  body{background:#fff;font-size:12pt}
+  .wrap{padding:0;max-width:none}
+  .card{border:0;padding:0}
+  .print-only{display:block}
+  .tbl th,.tbl td{border-bottom:1px solid #999}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Aura<span>Scale</span> <small style="font-weight:600;font-size:12px;color:#BDB5A8">BUILD</small></div>
+  <div class="row"><span id="who" class="muted" style="color:#BDB5A8;font-size:13px"></span><button id="logoutBtn" class="hide" style="min-height:36px;background:transparent;color:#fff;border-color:#4A443C">বেরোন</button></div>
+</header>
+<div class="wrap" id="app"></div>
+<nav class="bottom hide" id="nav">
+  <button data-go="home">হোম</button>
+  <button data-go="pending">পাওনা</button>
+  <button data-go="firm">আমার ফার্ম</button>
+</nav>
+
+<script>
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const app = document.getElementById('app');
+const S = { user:null, projects:[], view:'home', projectId:null, tab:'bills', billId:null, pendingMin:0, confirm:null, aiReply:'' };
+
+// ---------- ছোট সাহায্য ----------
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits:2});
+const qn = n => Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits:3});
+const today = () => new Date().toISOString().slice(0,10);
+const daysSince = d => d ? Math.floor((Date.now() - new Date(d + 'T00:00:00').getTime()) / 86400000) : 0;
+const STATUS = {draft:'খসড়া', submitted:'জমা দেওয়া', passed:'পাস হয়েছে', paid:'টাকা পেয়েছি'};
+const chip = s => `<span class="chip st-${esc(s)}">${esc(STATUS[s] || s)}</span>`;
+const proj = id => S.projects.find(p => p.id === id);
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
+function fail(e){ console.error(e); toast('সমস্যা: ' + (e?.message || e)); }
+async function q(promise){ const {data,error} = await promise; if(error) throw error; return data; }
+function busy(btn, on){ if(btn){ btn.disabled = on; } }
+
+// ---------- লগইন ----------
+async function boot(){
+  const {data:{session}} = await sb.auth.getSession();
+  S.user = session?.user || null;
+  sb.auth.onAuthStateChange((_e, s) => { const was = !!S.user; S.user = s?.user || null; if(was !== !!S.user) start(); });
+  start();
+}
+async function start(){
+  document.getElementById('nav').classList.toggle('hide', !S.user);
+  document.getElementById('logoutBtn').classList.toggle('hide', !S.user);
+  document.getElementById('who').textContent = S.user ? (S.user.user_metadata?.firm_name || S.user.email) : '';
+  if(!S.user) return renderLogin();
+  await loadProjects();
+  go('home');
+}
+function renderLogin(){
+  app.innerHTML = `<div class="card" style="max-width:420px;margin:40px auto">
+    <h1>ঢুকুন</h1><p class="muted">ঠিকাদারের বিল — RA বিল, মাপ বই, পাওনার খোঁজ</p>
+    <label for="em">ইমেল</label><input id="em" type="email" autocomplete="email">
+    <label for="pw">পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button class="pri" id="inBtn">ঢুকুন</button><button id="upBtn">নতুন খাতা খুলুন</button></div>
+  </div>`;
+  const cred = () => ({email: em.value.trim(), password: pw.value});
+  inBtn.onclick = async () => { busy(inBtn,true); const {error} = await sb.auth.signInWithPassword(cred()); busy(inBtn,false); if(error) toast('ঢোকা গেল না: ' + error.message); };
+  upBtn.onclick = async () => { busy(upBtn,true); const {error} = await sb.auth.signUp(cred()); busy(upBtn,false); toast(error ? error.message : 'খাতা খোলা হলো। ইমেলে লিংক এলে সেটা খুলে তারপর ঢুকুন।'); };
+}
+document.getElementById('logoutBtn').onclick = () => sb.auth.signOut();
+document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => go(b.dataset.go));
+
+async function loadProjects(){ S.projects = await q(sb.from('projects').select('*').order('created_at')); }
+
+function go(view, extra = {}){
+  Object.assign(S, {view, confirm:null}, extra);
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
+  render().catch(fail);
+  window.scrollTo(0,0);
+}
+async function render(){
+  if(S.view === 'home') return renderHome();
+  if(S.view === 'project') return renderProject();
+  if(S.view === 'bill') return renderBill();
+  if(S.view === 'pending') return renderPending();
+  if(S.view === 'firm') return renderFirm();
+}
+
+// ---------- AI সহকারী ----------
+function aiBox(){
+  return `<div class="card ai no-print">
+    <h2 style="color:#fff">AI সহকারী — লিখুন বা বলুন</h2>
+    <textarea id="aiText" placeholder="যেমন: উস্তির রাস্তার নতুন RA বিল বানাও / ৩০ দিনের বেশি কোন বিল আটকে আছে?"></textarea>
+    <div class="row" style="margin-top:10px"><button class="pri" id="aiGo">করো</button><button id="aiMic" style="background:#2A2723;color:#fff;border-color:#4A443C">🎤 বলুন</button></div>
+    <div id="aiOut" class="muted" style="margin-top:8px">${esc(S.aiReply)}</div>
+  </div>`;
+}
+function wireAi(){
+  aiGo.onclick = () => runAi(aiText.value);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ aiMic.classList.add('hide'); return; }
+  aiMic.onclick = () => {
+    const r = new SR(); r.lang = 'bn-IN'; r.interimResults = false;
+    aiMic.textContent = '🎤 শুনছি…';
+    r.onresult = e => { aiText.value = e.results[0][0].transcript; };
+    r.onend = () => { aiMic.textContent = '🎤 বলুন'; if(aiText.value.trim()) runAi(aiText.value); };
+    r.start();
+  };
+}
+async function runAi(text){
+  if(!text.trim()) return;
+  busy(aiGo,true); aiOut.textContent = 'ভাবছি…';
+  try{
+    const {data, error} = await sb.functions.invoke('ai-sahayak', {body:{text, projects:S.projects.map(p=>({id:p.id,name:p.name,department:p.department}))}});
+    if(error) throw error;
+    S.aiReply = data.reply || '';
+    if(window.aiOut) aiOut.textContent = S.aiReply;
+    await doAction(data);
+  }catch(e){ fail(e); aiOut.textContent=''; }
+  finally{ if(window.aiGo) busy(aiGo,false); }
+}
+async function billByNo(projectId, no){
+  const rows = await q(sb.from('ra_bills').select('*').eq('project_id', projectId).eq('bill_no', no));
+  return rows[0];
+}
+async function doAction(a){
+  if(a.action === 'create_ra_bill') return startNewBill(a.project_id);
+  if(a.action === 'show_pending') return go('pending', {pendingMin: a.min_days || 0});
+  if(a.action === 'open_project') return go('project', {projectId: a.project_id, tab:'bills'});
+  if(a.action === 'open_bill' || a.action === 'mark_status'){
+    const b = await billByNo(a.project_id, a.bill_no);
+    if(!b){ S.aiReply = `${proj(a.project_id)?.name || ''} কাজে ${a.bill_no} নম্বর বিল নেই।`; return render(); }
+    go('bill', {billId: b.id, projectId: a.project_id});
+    if(a.action === 'mark_status') setTimeout(() => askStatus(b, a.status), 300);
+    return;
+  }
+  aiOut.textContent = a.reply || 'বুঝতে পারিনি।';
+}
+
+// ---------- হোম ----------
+async function renderHome(){
+  const bills = S.projects.length ? await q(sb.from('ra_bills').select('project_id,net,paid_amount,status')) : [];
+  const due = bills.filter(b => b.status==='submitted' || b.status==='passed').reduce((s,b)=>s+Number(b.net),0);
+  const byProj = {}; bills.forEach(b => { (byProj[b.project_id] ||= []).push(b); });
+  app.innerHTML = `${aiBox()}
+  <div id="confirmBox"></div>
+  <div class="card"><div class="muted">বিভাগের কাছে মোট পাওনা (জমা ও পাস হওয়া বিল)</div><div class="big num">${rs(due)}</div>
+    <div class="row" style="margin-top:8px"><button onclick="go('pending')">কোন বিল আটকে আছে দেখুন</button></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>চলতি কাজ</h2><button class="pri" id="newProj">+ নতুন কাজ</button></div>
+    <div id="newProjForm"></div>
+    ${S.projects.length ? S.projects.map(p => { const bs = byProj[p.id]||[]; const billed = bs.reduce((s,b)=>s+Number(b.net),0);
+      return `<div class="list-item" data-p="${esc(p.id)}"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.department||'')} · ${bs.length}টা বিল</div></div><div class="r num muted">${rs(p.contract_value)}<br><small>চুক্তি</small></div></div>`; }).join('')
+      : '<p class="muted">এখনো কোনো কাজ নেই। "+ নতুন কাজ" টিপে শুরু করুন।</p>'}
+  </div>`;
+  wireAi();
+  document.querySelectorAll('[data-p]').forEach(el => el.onclick = () => go('project', {projectId: el.dataset.p, tab:'bills'}));
+  newProj.onclick = () => projectForm(document.getElementById('newProjForm'));
+  if(S.confirm) showConfirm();
+}
+function projectForm(box, p = {}){
+  box.innerHTML = `<div class="card" style="background:#FAF8F4">
+    <div class="grid2">
+      <div><label for="f_name">কাজের নাম *</label><input id="f_name" value="${esc(p.name)}" placeholder="যেমন: উস্তির রাস্তা"></div>
+      <div><label for="f_dept">বিভাগ</label><input id="f_dept" value="${esc(p.department)}" placeholder="যেমন: PWD (রাস্তা)"></div>
+      <div><label for="f_wo">কাজের অর্ডার নম্বর</label><input id="f_wo" value="${esc(p.work_order_no)}"></div>
+      <div><label for="f_wod">অর্ডারের তারিখ</label><input id="f_wod" type="date" value="${esc(p.work_order_date)}"></div>
+      <div><label for="f_cv">চুক্তির টাকা (₹)</label><input id="f_cv" type="number" inputmode="decimal" value="${esc(p.contract_value ?? '')}"></div>
+      <div><label for="f_sr">জামানত ফেরতের তারিখ</label><input id="f_sr" type="date" value="${esc(p.security_release_date)}"></div>
+      <div><label for="f_at">মোট অগ্রিম নেওয়া (₹)</label><input id="f_at" type="number" inputmode="decimal" value="${esc(p.advance_total ?? 0)}"></div>
+      <div><label for="f_ap">প্রতি বিলে অগ্রিম কাটবে (₹)</label><input id="f_ap" type="number" inputmode="decimal" value="${esc(p.advance_per_bill ?? 0)}"></div>
+    </div>
+    <div class="muted" style="margin-top:10px">কাটার হার (%) — বিভাগ যেমন কাটে তেমন বসান</div>
+    <div class="grid4">
+      <div><label for="f_gst">GST যোগ</label><input id="f_gst" type="number" value="${esc(p.gst_pct ?? 18)}"></div>
+      <div><label for="f_gtds">GST TDS</label><input id="f_gtds" type="number" value="${esc(p.gst_tds_pct ?? 2)}"></div>
+      <div><label for="f_itds">আয়কর TDS</label><input id="f_itds" type="number" value="${esc(p.it_tds_pct ?? 1)}"></div>
+      <div><label for="f_cess">শ্রমিক সেস</label><input id="f_cess" type="number" value="${esc(p.cess_pct ?? 1)}"></div>
+      <div><label for="f_sec">জামানত</label><input id="f_sec" type="number" value="${esc(p.security_pct ?? 5)}"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="f_save">সেভ করুন</button></div></div>`;
+  const num = id => Number(document.getElementById(id).value || 0);
+  f_save.onclick = async () => {
+    const row = {name:f_name.value.trim(), department:f_dept.value.trim()||null, work_order_no:f_wo.value.trim()||null, work_order_date:f_wod.value||null,
+      contract_value:num('f_cv'), security_release_date:f_sr.value||null, advance_total:num('f_at'), advance_per_bill:num('f_ap'),
+      gst_pct:num('f_gst'), gst_tds_pct:num('f_gtds'), it_tds_pct:num('f_itds'), cess_pct:num('f_cess'), security_pct:num('f_sec')};
+    if(!row.name) return toast('কাজের নাম লিখুন');
+    busy(f_save,true);
+    try{
+      if(p.id) await q(sb.from('projects').update(row).eq('id', p.id));
+      else await q(sb.from('projects').insert(row));
+      await loadProjects(); toast('সেভ হয়েছে'); render();
+    }catch(e){ fail(e); busy(f_save,false); }
+  };
+}
+
+// ---------- নতুন বিল: আগে দেখাও, তারপর "হ্যাঁ" ----------
+async function startNewBill(projectId){
+  try{
+    const pv = await q(sb.rpc('preview_ra_bill', {p_project: projectId}));
+    S.confirm = {kind:'bill', pv};
+    if(S.view !== 'home' && !(S.view === 'project' && S.projectId === projectId)) return go('project', {projectId, tab:'bills', confirm:S.confirm});
+    showConfirm();
+  }catch(e){ S.aiReply = e.message; fail(e); }
+}
+function billTable(items){
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>আইটেম</th><th>একক</th><th class="r">রেট</th><th class="r">আগে</th><th class="r">এবারে</th><th class="r">মোট</th><th class="r">টাকা</th></tr></thead><tbody>
+  ${items.map(i => `<tr><td>${esc(i.item_no||'')} ${esc(i.description)}</td><td>${esc(i.unit)}</td><td class="r num">${qn(i.rate)}</td><td class="r num">${qn(i.prev_qty)}</td><td class="r num"><b>${qn(i.this_qty)}</b></td><td class="r num">${qn(i.upto_qty)}</td><td class="r num">${qn(i.amount)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function dedTable(b, rates){
+  const r = k => rates ? ` ${qn(rates[k])}%` : '';
+  return `<table class="tbl" style="margin-top:10px"><tbody>
+    <tr><td>কাজের দাম</td><td class="r num">${rs(b.gross)}</td></tr>
+    <tr><td>+ GST${r('gst')}</td><td class="r num">${rs(b.gst)}</td></tr>
+    <tr class="ded"><td>− GST TDS${r('gst_tds')}</td><td class="r num">${rs(b.gst_tds)}</td></tr>
+    <tr class="ded"><td>− আয়কর TDS${r('it_tds')}</td><td class="r num">${rs(b.it_tds)}</td></tr>
+    <tr class="ded"><td>− শ্রমিক সেস${r('cess')}</td><td class="r num">${rs(b.cess)}</td></tr>
+    <tr class="ded"><td>− জামানত${r('security')}</td><td class="r num">${rs(b.security)}</td></tr>
+    <tr class="ded"><td>− অগ্রিমের কিস্তি</td><td class="r num">${rs(b.advance_recovery)}</td></tr>
+    <tr><td><b>নেট পাওনা</b></td><td class="r num big" style="color:var(--acc)">${rs(b.net)}</td></tr>
+  </tbody></table>`;
+}
+function showConfirm(){
+  const box = document.getElementById('confirmBox'); if(!box || !S.confirm) return;
+  const pv = S.confirm.pv;
+  box.innerHTML = `<div class="card confirm"><h2>${esc(pv.project_name)} — ${pv.bill_no} নম্বর RA বিল (এখনো সেভ হয়নি)</h2>
+    ${billTable(pv.items)}${dedTable(pv, pv.rates)}
+    <p><b>বিলটা বানাব?</b></p><div class="row"><button class="ok" id="cfYes">হ্যাঁ, বানাও</button><button id="cfNo">না</button></div></div>`;
+  box.scrollIntoView({behavior:'smooth'});
+  cfNo.onclick = () => { S.confirm = null; box.innerHTML = ''; };
+  cfYes.onclick = async () => {
+    busy(cfYes,true);
+    try{
+      const id = await q(sb.rpc('create_ra_bill', {p_project: pv.project_id, p_bill_date: today()}));
+      S.aiReply = `${pv.bill_no} নম্বর বিল তৈরি হয়েছে।`;
+      go('bill', {billId:id, projectId:pv.project_id});
+    }catch(e){ fail(e); busy(cfYes,false); }
+  };
+}
+
+// ---------- কাজের পাতা ----------
+async function renderProject(){
+  const p = proj(S.projectId); if(!p) return go('home');
+  const [items, mbs, bills] = await Promise.all([
+    q(sb.from('boq_items').select('*').eq('project_id', p.id).order('item_no')),
+    q(sb.from('measurements').select('*').eq('project_id', p.id).order('mdate',{ascending:false}).order('created_at',{ascending:false})),
+    q(sb.from('ra_bills').select('*').eq('project_id', p.id).order('bill_no',{ascending:false})),
+  ]);
+  const tab = (k, t) => `<button class="${S.tab===k?'on':''}" data-tab="${k}">${t}</button>`;
+  app.innerHTML = `${aiBox()}<div id="confirmBox"></div>
+  <div class="card"><button onclick="go('home')" style="min-height:36px">← হোম</button>
+    <h1 style="margin-top:10px">${esc(p.name)}</h1><div class="muted">${esc(p.department||'')} ${p.work_order_no ? '· অর্ডার ' + esc(p.work_order_no) : ''} · চুক্তি <span class="num">${rs(p.contract_value)}</span></div></div>
+  <div class="tabs">${tab('bills','RA বিল')}${tab('mb','মাপ বই')}${tab('boq','BOQ / রেট')}${tab('set','কাজের তথ্য')}</div>
+  <div id="tabBody"></div>`;
+  wireAi();
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go('project', {tab:b.dataset.tab}));
+  const body = document.getElementById('tabBody');
+  if(S.tab === 'bills') tabBills(body, p, bills, mbs);
+  if(S.tab === 'mb') tabMb(body, p, items, mbs, bills);
+  if(S.tab === 'boq') tabBoq(body, p, items, mbs);
+  if(S.tab === 'set') projectForm(body, p);
+  if(S.confirm) showConfirm();
+}
+function tabBills(body, p, bills, mbs){
+  const fresh = mbs.filter(m => !m.ra_bill_id).length;
+  body.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>RA বিল</h2>
+    <button class="pri" id="nb" ${fresh?'':'disabled'}>+ নতুন RA বিল</button></div>
+    <p class="muted">${fresh ? `${fresh}টা নতুন মাপ বিলে যাওয়ার অপেক্ষায়।` : 'নতুন বিলের জন্য আগে "মাপ বই"-তে মাপ লিখুন।'}</p>
+    ${bills.length ? bills.map(b => `<div class="list-item" data-b="${esc(b.id)}"><div><b>${b.bill_no} নম্বর বিল</b> ${chip(b.status)}<div class="muted">${esc(b.bill_date)}</div></div><div class="num"><b>${rs(b.net)}</b></div></div>`).join('') : '<p class="muted">এখনো কোনো বিল নেই।</p>'}
+  </div>`;
+  nb.onclick = () => startNewBill(p.id);
+  body.querySelectorAll('[data-b]').forEach(el => el.onclick = () => go('bill', {billId: el.dataset.b}));
+}
+function tabBoq(body, p, items, mbs){
+  const used = new Set(mbs.map(m => m.boq_item_id));
+  body.innerHTML = `<div class="card"><h2>BOQ আইটেম ও রেট</h2>
+    <div class="grid2">
+      <div><label for="b_no">আইটেম নম্বর</label><input id="b_no" placeholder="যেমন 5.1"></div>
+      <div><label for="b_unit">একক *</label><input id="b_unit" placeholder="cum / sqm / MT / নং"></div>
+    </div>
+    <label for="b_desc">কাজের বিবরণ *</label><input id="b_desc" placeholder="যেমন: ইটের গাঁথনি 1:6">
+    <div class="grid2">
+      <div><label for="b_rate">রেট (₹) *</label><input id="b_rate" type="number" inputmode="decimal"></div>
+      <div><label for="b_qty">BOQ পরিমাণ</label><input id="b_qty" type="number" inputmode="decimal"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="b_add">যোগ করুন</button></div></div>
+  <div class="card scroll"><table class="tbl"><thead><tr><th>নং</th><th>বিবরণ</th><th>একক</th><th class="r">রেট</th><th class="r">BOQ</th><th></th></tr></thead><tbody>
+    ${items.map(i => `<tr><td>${esc(i.item_no)}</td><td>${esc(i.description)}</td><td>${esc(i.unit)}</td><td class="r num">${qn(i.rate)}</td><td class="r num">${qn(i.boq_qty)}</td>
+      <td>${used.has(i.id) ? '' : `<button class="danger" data-del="${esc(i.id)}" style="min-height:36px">মুছুন</button>`}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">এখনো কোনো আইটেম নেই।</td></tr>'}
+  </tbody></table></div>`;
+  b_add.onclick = async () => {
+    const row = {project_id:p.id, item_no:b_no.value.trim()||null, description:b_desc.value.trim(), unit:b_unit.value.trim(), rate:Number(b_rate.value), boq_qty:Number(b_qty.value||0)};
+    if(!row.description || !row.unit || !(row.rate >= 0) || b_rate.value==='') return toast('বিবরণ, একক আর রেট লিখুন');
+    busy(b_add,true);
+    try{ await q(sb.from('boq_items').insert(row)); toast('যোগ হয়েছে'); render(); }catch(e){ fail(e); busy(b_add,false); }
+  };
+  body.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if(!confirm('এই আইটেমটা মুছব?')) return;
+    try{ await q(sb.from('boq_items').delete().eq('id', b.dataset.del)); render(); }catch(e){ fail(e); }
+  });
+}
+function tabMb(body, p, items, mbs, bills){
+  if(!items.length){ body.innerHTML = '<div class="card"><p>আগে "BOQ / রেট" ট্যাবে আইটেম যোগ করুন।</p></div>'; return; }
+  const item = id => items.find(i => i.id === id) || {};
+  const billNo = id => (bills.find(b => b.id === id) || {}).bill_no;
+  body.innerHTML = `<div class="card"><h2>মাপ লিখুন</h2>
+    <label for="m_item">BOQ আইটেম</label><select id="m_item">${items.map(i => `<option value="${esc(i.id)}">${esc(i.item_no||'')} ${esc(i.description)} (${esc(i.unit)})</option>`).join('')}</select>
+    <div class="grid2"><div><label for="m_loc">কোথায়</label><input id="m_loc" placeholder="যেমন: দেওয়াল B-2, একতলা"></div>
+      <div><label for="m_date">তারিখ</label><input id="m_date" type="date" value="${today()}"></div></div>
+    <div class="grid4">
+      <div><label for="m_n">সংখ্যা</label><input id="m_n" type="number" inputmode="decimal" value="1"></div>
+      <div><label for="m_l">দৈর্ঘ্য</label><input id="m_l" type="number" inputmode="decimal"></div>
+      <div><label for="m_b">প্রস্থ</label><input id="m_b" type="number" inputmode="decimal"></div>
+      <div><label for="m_h">উচ্চতা</label><input id="m_h" type="number" inputmode="decimal"></div>
+    </div>
+    <div class="grid2"><div><label for="m_direct">অথবা সরাসরি পরিমাণ</label><input id="m_direct" type="number" inputmode="decimal" placeholder="মাপ না দিলে এখানে"></div>
+      <div><label for="m_pg">MB পাতা নং</label><input id="m_pg"></div></div>
+    <p>পরিমাণ: <b class="num" id="m_qty">0</b> <span class="muted">(বাদ দেওয়ার মাপ হলে সংখ্যায় মাইনাস দিন, যেমন −1)</span></p>
+    <button class="pri" id="m_add">মাপ বইয়ে সেভ</button></div>
+  <div class="card scroll"><h2>মাপ বই</h2><table class="tbl"><thead><tr><th>তারিখ</th><th>আইটেম / কোথায়</th><th class="r">সং × দৈ × প্র × উ</th><th class="r">পরিমাণ</th><th>বিল</th><th></th></tr></thead><tbody>
+    ${mbs.map(m => `<tr><td class="num">${esc(m.mdate)}</td><td>${esc(item(m.boq_item_id).item_no||'')} ${esc(item(m.boq_item_id).description)}<div class="muted">${esc(m.location||'')} ${m.mb_page ? '· MB ' + esc(m.mb_page) : ''}</div></td>
+      <td class="r num">${[m.nos,m.l,m.b,m.h].filter(v => v != null).map(qn).join(' × ')}</td><td class="r num"><b>${qn(m.qty)}</b></td>
+      <td>${m.ra_bill_id ? billNo(m.ra_bill_id) + ' নং' : '<span class="chip st-submitted">নতুন</span>'}</td>
+      <td>${m.ra_bill_id ? '' : `<button class="danger" data-delm="${esc(m.id)}" style="min-height:36px">মুছুন</button>`}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">এখনো কোনো মাপ নেই।</td></tr>'}
+  </tbody></table></div>`;
+  const val = el => el.value === '' ? null : Number(el.value);
+  const calc = () => {
+    if(m_direct.value !== '') return Number(m_direct.value);
+    const dims = [val(m_l), val(m_b), val(m_h)].filter(v => v != null);
+    if(!dims.length) return 0;
+    return Math.round((val(m_n) ?? 1) * dims.reduce((a,b) => a*b, 1) * 1000) / 1000;
+  };
+  [m_n,m_l,m_b,m_h,m_direct].forEach(el => el.oninput = () => { m_qty.textContent = qn(calc()); });
+  m_add.onclick = async () => {
+    const qty = calc();
+    if(!qty) return toast('মাপ বা পরিমাণ লিখুন');
+    const direct = m_direct.value !== '';
+    const row = {project_id:p.id, boq_item_id:m_item.value, mdate:m_date.value||today(), location:m_loc.value.trim()||null,
+      nos: direct ? 1 : (val(m_n) ?? 1), l: direct ? null : val(m_l), b: direct ? null : val(m_b), h: direct ? null : val(m_h), qty, mb_page:m_pg.value.trim()||null};
+    busy(m_add,true);
+    try{ await q(sb.from('measurements').insert(row)); toast('সেভ হয়েছে: ' + qn(qty)); render(); }catch(e){ fail(e); busy(m_add,false); }
+  };
+  body.querySelectorAll('[data-delm]').forEach(b => b.onclick = async () => {
+    if(!confirm('এই মাপটা মুছব?')) return;
+    try{ await q(sb.from('measurements').delete().eq('id', b.dataset.delm).is('ra_bill_id', null)); render(); }catch(e){ fail(e); }
+  });
+}
+
+// ---------- একটা বিল ----------
+async function renderBill(){
+  const b = (await q(sb.from('ra_bills').select('*').eq('id', S.billId)))[0];
+  if(!b) return go('home');
+  S.projectId = b.project_id;
+  const p = proj(b.project_id) || {};
+  const lines = await q(sb.from('ra_bill_items').select('*, boq_items(item_no,description,unit)').eq('ra_bill_id', b.id));
+  const items = lines.map(l => ({...l, item_no:l.boq_items?.item_no, description:l.boq_items?.description, unit:l.boq_items?.unit}))
+    .sort((x,y) => String(x.item_no||'').localeCompare(String(y.item_no||''), undefined, {numeric:true}));
+  const f = S.user.user_metadata || {};
+  const isLast = !(await q(sb.from('ra_bills').select('id').eq('project_id', b.project_id).gt('bill_no', b.bill_no))).length;
+  app.innerHTML = `<div class="no-print">${aiBox()}</div>
+  <div class="card">
+    <div class="no-print row" style="justify-content:space-between"><button onclick="go('project',{tab:'bills'})" style="min-height:36px">← ${esc(p.name)}</button>${chip(b.status)}</div>
+    <div class="print-only" style="margin-bottom:10px"><b style="font-size:16pt">${esc(f.firm_name || '')}</b><br>${esc(f.firm_address || '')}${f.gstin ? '<br>GSTIN: ' + esc(f.gstin) : ''}${f.pan ? ' · PAN: ' + esc(f.pan) : ''}</div>
+    <h1 style="margin-top:10px">${b.bill_no} নম্বর RA বিল (চলতি বিল)</h1>
+    <div class="muted">কাজ: ${esc(p.name)} · বিভাগ: ${esc(p.department||'')} ${p.work_order_no ? '· অর্ডার নং ' + esc(p.work_order_no) : ''} ${p.work_order_date ? '(' + esc(p.work_order_date) + ')' : ''}<br>বিলের তারিখ: ${esc(b.bill_date)}</div>
+    <div style="margin-top:12px">${billTable(items)}</div>
+    ${dedTable(b, {gst:p.gst_pct,gst_tds:p.gst_tds_pct,it_tds:p.it_tds_pct,cess:p.cess_pct,security:p.security_pct})}
+    <div class="print-only" style="margin-top:40px;display:flex;justify-content:space-between"><span>ঠিকাদারের সই</span><span>মাপ নেওয়া / যাচাই করা হলো</span></div>
+    <div class="muted no-print" style="margin-top:8px">${b.submitted_on ? 'জমা: ' + esc(b.submitted_on) : ''} ${b.passed_on ? ' · পাস: ' + esc(b.passed_on) : ''} ${b.paid_on ? ' · টাকা: ' + esc(b.paid_on) + ' (' + rs(b.paid_amount) + ')' : ''}</div>
+  </div>
+  <div id="statusBox" class="no-print"></div>
+  <div class="card no-print"><div class="row">
+    <button class="pri" onclick="window.print()">PDF / প্রিন্ট</button>
+    ${b.status==='draft' ? `<button id="st1">জমা দিয়েছি চিহ্ন</button>` : ''}
+    ${b.status==='submitted' ? `<button id="st2">পাস হয়েছে চিহ্ন</button>` : ''}
+    ${(b.status==='submitted'||b.status==='passed') ? `<button class="ok" id="st3">টাকা পেয়েছি</button>` : ''}
+    ${(b.status==='draft' && isLast) ? `<button class="danger" id="delB">বিলটা মুছুন</button>` : ''}
+  </div><p class="muted">PDF: "PDF / প্রিন্ট" টিপে প্রিন্টারের জায়গায় "Save as PDF" বেছে নিন। ফার্মের নাম আর GSTIN "আমার ফার্ম"-এ বসান।</p></div>`;
+  wireAi();
+  if(window.st1) st1.onclick = () => askStatus(b, 'submitted');
+  if(window.st2) st2.onclick = () => askStatus(b, 'passed');
+  if(window.st3) st3.onclick = () => askStatus(b, 'paid');
+  if(window.delB) delB.onclick = async () => {
+    if(!confirm(`${b.bill_no} নম্বর বিল মুছব? মাপগুলো আবার "নতুন" হয়ে যাবে।`)) return;
+    try{ await q(sb.rpc('delete_last_ra_bill', {p_bill:b.id})); toast('মোছা হয়েছে'); go('project', {tab:'bills'}); }catch(e){ fail(e); }
+  };
+}
+function askStatus(b, status){
+  const box = document.getElementById('statusBox'); if(!box) return;
+  const order = {draft:0, submitted:1, passed:2, paid:3};
+  if(order[status] <= order[b.status]){ toast(`এই বিল আগেই "${STATUS[b.status]}"`); return; }
+  box.innerHTML = `<div class="card confirm"><h2>${b.bill_no} নম্বর বিল: "${STATUS[status]}" চিহ্ন দেব?</h2>
+    <div class="grid2"><div><label for="s_date">তারিখ</label><input id="s_date" type="date" value="${today()}"></div>
+    ${status==='paid' ? `<div><label for="s_amt">কত টাকা এল (₹)</label><input id="s_amt" type="number" inputmode="decimal" value="${esc(b.net)}"></div>` : ''}</div>
+    <div class="row" style="margin-top:12px"><button class="ok" id="sYes">হ্যাঁ</button><button id="sNo">না</button></div></div>`;
+  box.scrollIntoView({behavior:'smooth'});
+  sNo.onclick = () => box.innerHTML = '';
+  sYes.onclick = async () => {
+    const d = s_date.value || today();
+    const upd = {status};
+    if(status==='submitted') upd.submitted_on = d;
+    if(status==='passed'){ upd.passed_on = d; if(!b.submitted_on) upd.submitted_on = d; }
+    if(status==='paid'){ upd.paid_on = d; upd.paid_amount = Number(s_amt.value || 0); if(!b.submitted_on) upd.submitted_on = d; }
+    busy(sYes,true);
+    try{ await q(sb.from('ra_bills').update(upd).eq('id', b.id)); toast('হয়ে গেছে'); render(); }catch(e){ fail(e); busy(sYes,false); }
+  };
+}
+
+// ---------- পাওনা ----------
+async function renderPending(){
+  const bills = await q(sb.from('ra_bills').select('*').in('status', ['submitted','passed']).order('submitted_on'));
+  const all = await q(sb.from('ra_bills').select('project_id,security,status'));
+  const rows = bills.map(b => ({...b, days: daysSince(b.submitted_on || b.bill_date)})).filter(b => b.days >= (S.pendingMin||0)).sort((a,b) => b.days - a.days);
+  const total = rows.reduce((s,b) => s + Number(b.net), 0);
+  const sec = {}; all.forEach(b => { sec[b.project_id] = (sec[b.project_id]||0) + Number(b.security); });
+  app.innerHTML = `${aiBox()}
+  <div class="card"><h1>পাওনা — কোন বিল আটকে আছে</h1>
+    <div class="row"><label for="pmin" style="margin:0">কত দিনের বেশি:</label><select id="pmin" style="width:auto">${[0,15,30,60,90].map(d => `<option value="${d}" ${d==S.pendingMin?'selected':''}>${d ? d + ' দিন' : 'সব'}</option>`).join('')}</select></div>
+    <div class="big num" style="margin-top:8px">${rs(total)}</div><div class="muted">${rows.length}টা বিল</div>
+    ${rows.map(b => `<div class="list-item" data-b="${esc(b.id)}"><div><b>${esc(proj(b.project_id)?.name || '')}</b> — ${b.bill_no} নং ${chip(b.status)}<div class="muted">${esc(proj(b.project_id)?.department || '')} · জমা ${esc(b.submitted_on || b.bill_date)}</div></div>
+      <div class="r"><b class="num">${rs(b.net)}</b><div class="${b.days>30?'':'muted'}" style="${b.days>30?'color:var(--bad);font-weight:700':''}">${b.days} দিন</div></div></div>`).join('') || '<p class="muted">এই সীমায় কোনো আটকে থাকা বিল নেই।</p>'}
+  </div>
+  <div class="card"><h2>জামানত (Security) জমা আছে</h2>
+    ${S.projects.filter(p => sec[p.id]).map(p => { const due = p.security_release_date; const left = due ? -daysSince(due) : null;
+      return `<div class="list-item" style="cursor:default"><div><b>${esc(p.name)}</b><div class="muted">${due ? 'ফেরতের তারিখ ' + esc(due) + (left <= 30 ? ` · <b style="color:var(--bad)">${left < 0 ? 'তারিখ পেরিয়ে গেছে, আবেদন করুন' : left + ' দিন বাকি'}</b>` : '') : 'ফেরতের তারিখ বসানো নেই (কাজের তথ্যে বসান)'}</div></div><div class="num"><b>${rs(sec[p.id])}</b></div></div>`; }).join('') || '<p class="muted">এখনো কোনো জামানত কাটা হয়নি।</p>'}
+  </div>`;
+  wireAi();
+  pmin.onchange = () => go('pending', {pendingMin:Number(pmin.value)});
+  document.querySelectorAll('[data-b]').forEach(el => el.onclick = () => go('bill', {billId: el.dataset.b}));
+}
+
+// ---------- আমার ফার্ম ----------
+function renderFirm(){
+  const f = S.user.user_metadata || {};
+  app.innerHTML = `<div class="card"><h1>আমার ফার্ম</h1><p class="muted">এগুলো বিলের PDF-এর মাথায় ছাপা হবে।</p>
+    <label for="fn">ফার্মের নাম</label><input id="fn" value="${esc(f.firm_name)}">
+    <label for="fa">ঠিকানা</label><input id="fa" value="${esc(f.firm_address)}">
+    <div class="grid2"><div><label for="fg">GSTIN</label><input id="fg" value="${esc(f.gstin)}"></div><div><label for="fp">PAN</label><input id="fp" value="${esc(f.pan)}"></div></div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="fs">সেভ করুন</button></div></div>`;
+  fs.onclick = async () => {
+    busy(fs,true);
+    const {data, error} = await sb.auth.updateUser({data:{firm_name:fn.value.trim(), firm_address:fa.value.trim(), gstin:fg.value.trim().toUpperCase(), pan:fp.value.trim().toUpperCase()}});
+    busy(fs,false);
+    if(error) return fail(error);
+    S.user = data.user; document.getElementById('who').textContent = S.user.user_metadata?.firm_name || S.user.email; toast('সেভ হয়েছে');
+  };
+}
+
+window.go = go;
+boot().catch(fail);
+</script>
+</body>
+</html>

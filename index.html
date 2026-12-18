@@ -457,6 +457,54 @@ button.pri.full{width:100%;min-height:52px;margin-top:16px;font-size:16px;border
 .phbox:focus-within{outline:3px solid #DDE3FD;border-color:var(--acc)}
 .phbox span{display:flex;align-items:center;padding:0 12px;font-family:Inter,sans-serif;font-weight:600;color:var(--ink);background:#F3F5FA;border-right:1px solid #DCE2EE}
 .phbox input{border:0!important;outline:none!important;border-radius:0;font-family:Inter,sans-serif;letter-spacing:.04em}
+
+/* ---- শ্রমিক / পঞ্চায়েত ---- */
+.pghead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:2px 2px 18px;flex-wrap:wrap}
+.pghead h1{font-size:26px;margin:0}.pghead p{margin:4px 0 0}
+.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar select{width:auto;min-width:150px;flex:0 0 auto}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #DCE2EE;border-radius:12px;padding:0 12px;color:var(--muted)}
+.search:focus-within{outline:3px solid #DDE3FD;border-color:var(--acc)}
+.search input{border:0!important;outline:none!important;padding:0;min-height:44px}
+.fchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.fchips button{min-height:36px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;background:#fff}
+.fchips button b{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);margin-left:4px}
+.fchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.fchips button.on b{color:#DDE3FD}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ccard{background:#fff;border:1px solid #EDF0F6;border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.04);display:flex;flex-direction:column;gap:10px}
+.ctop{display:flex;align-items:center;gap:12px}
+.cav{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#8EA2FB,#4F6BED);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.gpav{border-radius:12px;background:linear-gradient(135deg,#5FD3B5,#27A889)}
+.cname{font-weight:700;font-size:16px;line-height:1.3;margin-bottom:2px;overflow-wrap:anywhere}
+.cmenu{display:flex;gap:4px;align-self:flex-start}
+.ibtn{width:34px;height:34px;min-height:34px;padding:0;border-radius:10px;border:0;background:#F3F5FA;color:#6B7385;display:inline-flex;align-items:center;justify-content:center}
+.ibtn:hover{background:#E8ECF5;color:var(--ink)}
+.cmeta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}.cmeta b{color:var(--ink)}
+.cnote{font-size:13px;color:#4A5268;background:#F7F8FB;border-radius:10px;padding:8px 10px}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #EEF1F6;padding-top:10px;font-size:14px}
+.cacts{display:inline-flex;gap:6px;flex-shrink:0}
+.cbtn{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:var(--acc-bg);color:var(--acc);text-decoration:none}
+.cbtn.wa{background:#E3F7EC;color:#1E9E62}
+.cbtn:hover{filter:brightness(.95)}
+.pcstats{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pcstats div{background:#fff;border:1px solid #EDF0F6;border-radius:14px;padding:10px 16px;display:flex;align-items:baseline;gap:8px}
+.pcstats b{font-size:22px;font-weight:800}.pcstats span{color:var(--muted);font-size:14px}
+.dsec{margin-bottom:22px}
+.dhead{display:flex;align-items:center;gap:10px;margin:6px 2px 10px;flex-wrap:wrap}
+.dhead h2{margin:0;font-size:20px}.dpin{font-size:18px}
+.bsec{background:#F6F8FC;border:1px solid #E6EBF4;border-radius:18px;padding:6px 12px 14px;margin-bottom:12px}
+.bhead{width:100%;display:flex;align-items:center;gap:8px;background:transparent;border:0;min-height:46px;padding:0 4px;text-align:left;font-size:15px;color:var(--ink)}
+.bhead .chev{display:inline-block;transition:transform .15s;color:var(--muted)}
+.bsec.closed .chev{transform:rotate(-90deg)}.bsec.closed .cgrid{display:none}.bsec.closed{padding-bottom:6px}
+.badd{margin-left:auto;font-size:13px;font-weight:600;color:var(--acc);padding:6px 10px;border-radius:9px;background:#fff;border:1px solid #DCE2F3}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #EEF1F6;padding-top:8px;font-size:14px}
+.prow small{display:block;font-size:12px;color:var(--muted)}
+.steps3{display:flex;gap:8px;margin:10px 0 2px}
+.steps3 span{flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--acc);background:var(--acc-bg);border-radius:8px;padding:5px 0}
+.fsub{margin:16px 0 0;font-weight:700;font-size:14px;color:var(--ink);border-top:1px dashed #E1E6EF;padding-top:12px}
+button.danger{background:#E5484D;border-color:#E5484D;color:#fff}
+@media (max-width:899px){nav.bottom button{min-width:0;flex:1;font-size:12px;padding:0 2px}}
+@media (max-width:560px){.toolbar .search{flex:1 1 100%}.toolbar select{flex:1;min-width:0}.pghead h1{font-size:22px}.pghead button{width:100%}}
 /* ---- প্রিন্ট / PDF ---- */
 .print-only{display:none}
 @media print{
@@ -504,6 +552,8 @@ button.pri.full{width:100%;min-height:52px;margin-top:16px;font-size:16px;border
   <div class="side-brand side-only"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg></span><span>Aura<em>Scale</em></span></div>
   <button data-go="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>হোম</span></button>
   <button data-go="pending"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>পাওনা</span><span class="nbadge" id="navDue"></span></button>
+  <button data-go="labour"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg><span>শ্রমিক</span></button>
+  <button data-go="panchayat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M4 10h16M12 3l8 5H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/></svg><span>পঞ্চায়েত</span></button>
   <button data-go="firm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>আমার ফার্ম</span></button>
   <div class="side-line side-only"></div>
   <button class="side-only" data-act="ai"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><span>AI সহায়ক</span></button>
@@ -822,6 +872,8 @@ async function render(){
   if(S.view === 'bill') return renderBill();
   if(S.view === 'pending') return renderPending();
   if(S.view === 'firm') return renderFirm();
+  if(S.view === 'labour') return renderLabour();
+  if(S.view === 'panchayat') return renderPanchayat();
 }
 
 // ---------- AI সহকারী ----------
@@ -1663,6 +1715,169 @@ function renderFirm(){
     busy(fs,false);
     if(error) return fail(error);
     S.user = data.user; document.getElementById('who').textContent = S.user.user_metadata?.firm_name || S.user.email; toast('সেভ হয়েছে');
+  };
+}
+
+
+// ---------- ফোন / WhatsApp ছোট সাহায্য ----------
+const digits10 = v => String(v || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+const ICO_CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>';
+const ICO_WA = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 1.8 3.8 4 4.5l1-1.2 2 .9c-.3 1-1.2 1.6-2.2 1.4C10.6 14.6 8.6 12.4 8.3 10c-.1-1 .5-1.9 1.4-2.1l.9 2z"/></svg>';
+const ICO_EDIT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const ICO_DEL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+function contactBtns(phone){
+  const d = digits10(phone); if(d.length !== 10) return '';
+  return `<a class="cbtn" href="tel:+91${d}" aria-label="ফোন করুন">${ICO_CALL}</a><a class="cbtn wa" href="https://wa.me/91${d}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICO_WA}</a>`;
+}
+function askDelete(title, text, onYes){
+  const m = openModal(title);
+  m.body.innerHTML = `<p style="margin:12px 0 4px">${text}</p><p class="muted">এটা আর ফেরানো যাবে না।</p>`;
+  m.foot.innerHTML = '<button id="dNo">না</button><button class="danger" id="dYes">হ্যাঁ, মুছে দিন</button>';
+  dNo.onclick = () => closeModal();
+  dYes.onclick = async () => { busy(dYes,true); try{ await onYes(); closeModal(); }catch(e){ busy(dYes,false); fail(e); } };
+}
+function phoneOk(v){ const d = digits10(v); return !v || d.length === 10; }
+
+// ---------- শ্রমিক ----------
+const SKILLS = ['রাজমিস্ত্রি','যোগাড়ে (হেল্পার)','রড মিস্ত্রি','কাঠমিস্ত্রি','রং মিস্ত্রি','ইলেকট্রিশিয়ান','প্লাম্বার','ড্রাইভার','মেশিন অপারেটর','সুপারভাইজার / মুন্সি'];
+const LB = { q:'', skill:'' };
+async function renderLabour(){
+  const rows = await q(sb.from('labourers').select('*').order('name'));
+  const skillsHave = [...new Set(rows.map(r => r.skill).filter(Boolean))];
+  const qq = LB.q.trim().toLowerCase();
+  const shown = rows.filter(r => (!LB.skill || r.skill === LB.skill) && (!qq || [r.name, r.phone, r.area, r.skill].join(' ').toLowerCase().includes(qq)));
+  app.innerHTML = `${aiBox()}
+  <div class="pghead"><div><h1>শ্রমিক</h1><p class="muted">${rows.length}জন শ্রমিকের নম্বর। এক চাপে ফোন বা WhatsApp।</p></div><button class="pri" id="lbAdd">+ শ্রমিক যোগ করুন</button></div>
+  ${rows.length ? `<div class="toolbar"><div class="search">${SEARCH_ICO}<input id="lbQ" placeholder="নাম, নম্বর বা এলাকা খুঁজুন" value="${esc(LB.q)}"></div></div>
+  <div class="fchips"><button class="${LB.skill ? '' : 'on'}" data-sk="">সবাই <b>${rows.length}</b></button>${skillsHave.map(k => `<button class="${LB.skill === k ? 'on' : ''}" data-sk="${esc(k)}">${esc(k)} <b>${rows.filter(r => r.skill === k).length}</b></button>`).join('')}</div>` : ''}
+  ${shown.length ? `<div class="cgrid">${shown.map(r => `<div class="ccard">
+      <div class="ctop"><span class="cav">${esc(r.name.trim().charAt(0))}</span><div style="min-width:0;flex:1"><div class="cname">${esc(r.name)}</div>${r.skill ? `<span class="chip st-passed">${esc(r.skill)}</span>` : ''}</div>
+        <div class="cmenu"><button class="ibtn" data-lbe="${esc(r.id)}" aria-label="বদলান">${ICO_EDIT}</button><button class="ibtn" data-lbd="${esc(r.id)}" aria-label="মুছুন">${ICO_DEL}</button></div></div>
+      <div class="cmeta">${r.daily_wage ? `<span>রোজ <b class="num">${rs(r.daily_wage)}</b></span>` : ''}${r.area ? `<span>📍 ${esc(r.area)}</span>` : ''}</div>
+      ${r.notes ? `<div class="cnote">${esc(r.notes)}</div>` : ''}
+      <div class="cfoot"><span class="num">${digits10(r.phone).length === 10 ? '+91 ' + digits10(r.phone) : '<span class="muted">নম্বর নেই</span>'}</span><span class="cacts">${contactBtns(r.phone)}</span></div>
+    </div>`).join('')}</div>`
+    : `<div class="card empty"><div style="font-size:18px;color:var(--ink);font-weight:700">${rows.length ? 'কিছু পাওয়া গেল না' : 'এখনো কোনো শ্রমিক নেই'}</div><p>${rows.length ? 'অন্য কিছু লিখে খুঁজুন।' : '"+ শ্রমিক যোগ করুন" চেপে প্রথম জনকে যোগ করুন।'}</p></div>`}`;
+  lbAdd.onclick = () => labourForm({});
+  const lq = document.getElementById('lbQ');
+  if(lq) lq.oninput = () => { LB.q = lq.value; const pos = lq.selectionStart; renderLabour().then(() => { const n = document.getElementById('lbQ'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } }); };
+  document.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { LB.skill = b.dataset.sk; renderLabour(); });
+  document.querySelectorAll('[data-lbe]').forEach(b => b.onclick = () => labourForm(rows.find(r => r.id === b.dataset.lbe)));
+  document.querySelectorAll('[data-lbd]').forEach(b => b.onclick = () => { const r = rows.find(x => x.id === b.dataset.lbd);
+    askDelete('শ্রমিক মুছবেন?', `<b>${esc(r.name)}</b>-এর নাম আর নম্বর তালিকা থেকে মুছে যাবে।`, async () => { await q(sb.from('labourers').delete().eq('id', r.id)); toast('মুছে দেওয়া হয়েছে'); renderLabour(); }); });
+}
+function labourForm(r){
+  const m = openModal(r.id ? 'শ্রমিকের তথ্য বদলান' : 'নতুন শ্রমিক');
+  m.body.innerHTML = `<div class="grid2">
+    <div><label for="l_n">নাম *</label><input id="l_n" value="${esc(r.name)}" placeholder="যেমন: হাসান শেখ"></div>
+    <div><label for="l_p">মোবাইল নম্বর</label><div class="phbox"><span>+91</span><input id="l_p" type="tel" inputmode="numeric" maxlength="10" value="${esc(digits10(r.phone))}" placeholder="98XXXXXXXX"></div></div>
+    <div><label for="l_s">কাজ</label><input id="l_s" list="skillList" value="${esc(r.skill)}" placeholder="বেছে নিন বা লিখুন"><datalist id="skillList">${SKILLS.map(k => `<option value="${esc(k)}">`).join('')}</datalist></div>
+    <div><label for="l_w">রোজের মজুরি (₹)</label><input id="l_w" type="number" inputmode="decimal" value="${esc(r.daily_wage ?? '')}" placeholder="যেমন: 650"></div>
+    <div><label for="l_a">এলাকা / গ্রাম</label><input id="l_a" value="${esc(r.area)}" placeholder="যেমন: উস্তি"></div>
+    <div><label for="l_o">নোট</label><input id="l_o" value="${esc(r.notes)}" placeholder="যেমন: ঢালাইয়ের কাজ ভালো জানে"></div>
+  </div>`;
+  m.foot.innerHTML = '<button id="l_c">বাতিল</button><button class="pri" id="l_save">সেভ করুন</button>';
+  l_c.onclick = () => closeModal();
+  l_p.oninput = () => { l_p.value = l_p.value.replace(/\D/g, '').slice(0, 10); };
+  setTimeout(() => l_n.focus(), 50);
+  l_save.onclick = async () => {
+    const row = {name:l_n.value.trim(), phone:l_p.value.trim() || null, skill:l_s.value.trim() || null, daily_wage: l_w.value === '' ? null : Number(l_w.value), area:l_a.value.trim() || null, notes:l_o.value.trim() || null};
+    if(!row.name) return toast('নাম লিখুন');
+    if(!phoneOk(row.phone)) return toast('১০ অঙ্কের মোবাইল নম্বর দিন');
+    busy(l_save,true);
+    try{ if(r.id) await q(sb.from('labourers').update(row).eq('id', r.id)); else await q(sb.from('labourers').insert(row));
+      closeModal(true); toast('সেভ হয়েছে'); renderLabour(); }catch(e){ busy(l_save,false); fail(e); }
+  };
+}
+
+// ---------- পঞ্চায়েত: জেলা → ব্লক → অঞ্চল ----------
+const DISTRICTS = ['আলিপুরদুয়ার','উত্তর ২৪ পরগনা','উত্তর দিনাজপুর','কালিম্পং','কোচবিহার','জলপাইগুড়ি','ঝাড়গ্রাম','দক্ষিণ ২৪ পরগনা','দক্ষিণ দিনাজপুর','দার্জিলিং','নদিয়া','পশ্চিম বর্ধমান','পশ্চিম মেদিনীপুর','পুরুলিয়া','পূর্ব বর্ধমান','পূর্ব মেদিনীপুর','বাঁকুড়া','বীরভূম','মালদা','মুর্শিদাবাদ','হাওড়া','হুগলি'];
+const PC = { q:'', d:'', b:'', open:{} };
+const SEARCH_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+const bnSort = (a, b) => a.localeCompare(b, 'bn');
+async function renderPanchayat(){
+  const rows = await q(sb.from('panchayats').select('*').order('gp_name'));
+  const dists = [...new Set(rows.map(r => r.district))].sort(bnSort);
+  if(PC.d && !dists.includes(PC.d)) PC.d = '';
+  const blocksOf = d => [...new Set(rows.filter(r => r.district === d).map(r => r.block))].sort(bnSort);
+  if(PC.b && !(PC.d && blocksOf(PC.d).includes(PC.b))) PC.b = '';
+  const qq = PC.q.trim().toLowerCase();
+  const shown = rows.filter(r => (!PC.d || r.district === PC.d) && (!PC.b || r.block === PC.b) &&
+    (!qq || [r.gp_name, r.block, r.district, r.pradhan_name, r.sahayak_name, r.secretary_name, r.pradhan_phone, r.sahayak_phone, r.secretary_phone].join(' ').toLowerCase().includes(qq)));
+  const tree = {}; shown.forEach(r => { ((tree[r.district] ||= {})[r.block] ||= []).push(r); });
+  const person = (role, n, ph) => (n || ph) ? `<div class="prow"><div><small>${role}</small><div>${esc(n || '—')}${digits10(ph).length === 10 ? ` <span class="muted num">· ${digits10(ph)}</span>` : ''}</div></div><span class="cacts">${contactBtns(ph)}</span></div>` : '';
+  app.innerHTML = `${aiBox()}
+  <div class="pghead"><div><h1>পঞ্চায়েত</h1><p class="muted">জেলা → ব্লক → অঞ্চল (গ্রাম পঞ্চায়েত) ভাগ করে প্রধান, নির্মাণ সহায়ক আর সচিবের নম্বর।</p></div><button class="pri" id="pcAdd">+ পঞ্চায়েত যোগ করুন</button></div>
+  ${rows.length ? `<div class="pcstats"><div><b class="num">${dists.length}</b><span>জেলা</span></div><div><b class="num">${new Set(rows.map(r => r.district + '|' + r.block)).size}</b><span>ব্লক</span></div><div><b class="num">${rows.length}</b><span>অঞ্চল</span></div></div>
+  <div class="toolbar">
+    <div class="search">${SEARCH_ICO}<input id="pcQ" placeholder="অঞ্চল, প্রধান বা নম্বর খুঁজুন" value="${esc(PC.q)}"></div>
+    <select id="pcD" aria-label="জেলা"><option value="">সব জেলা</option>${dists.map(d => `<option ${PC.d === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
+    <select id="pcB" aria-label="ব্লক" ${PC.d ? '' : 'disabled'}><option value="">সব ব্লক</option>${PC.d ? blocksOf(PC.d).map(b => `<option ${PC.b === b ? 'selected' : ''}>${esc(b)}</option>`).join('') : ''}</select>
+  </div>` : ''}
+  ${shown.length ? Object.keys(tree).sort(bnSort).map(d => `<section class="dsec">
+      <div class="dhead"><span class="dpin">📍</span><h2>${esc(d)}</h2><span class="muted">${Object.keys(tree[d]).length}টা ব্লক · ${Object.values(tree[d]).flat().length}টা অঞ্চল</span></div>
+      ${Object.keys(tree[d]).sort(bnSort).map(b => { const key = d + '|' + b; const closed = PC.open[key] === false; return `<div class="bsec ${closed ? 'closed' : ''}">
+        <button class="bhead" data-bk="${esc(key)}"><span class="chev">▾</span><b>${esc(b)}</b> <span class="muted">ব্লক · ${tree[d][b].length}টা অঞ্চল</span><span class="badd" data-addin="${esc(key)}">+ অঞ্চল</span></button>
+        <div class="cgrid">${tree[d][b].map(r => `<div class="ccard gp">
+          <div class="ctop"><span class="cav gpav">${esc(r.gp_name.trim().charAt(0))}</span><div style="min-width:0;flex:1"><div class="cname">${esc(r.gp_name)}</div><div class="muted" style="font-size:13px">গ্রাম পঞ্চায়েত</div></div>
+            <div class="cmenu"><button class="ibtn" data-pce="${esc(r.id)}" aria-label="বদলান">${ICO_EDIT}</button><button class="ibtn" data-pcd="${esc(r.id)}" aria-label="মুছুন">${ICO_DEL}</button></div></div>
+          ${person('প্রধান', r.pradhan_name, r.pradhan_phone)}${person('নির্মাণ সহায়ক', r.sahayak_name, r.sahayak_phone)}${person('সচিব / EA', r.secretary_name, r.secretary_phone)}${person('অফিস', '', r.office_phone)}
+          ${r.notes ? `<div class="cnote">${esc(r.notes)}</div>` : ''}
+        </div>`).join('')}</div></div>`; }).join('')}
+    </section>`).join('')
+  : `<div class="card empty"><div style="font-size:18px;color:var(--ink);font-weight:700">${rows.length ? 'কিছু পাওয়া গেল না' : 'এখনো কোনো পঞ্চায়েত নেই'}</div><p>${rows.length ? 'অন্য কিছু লিখে খুঁজুন, বা জেলা/ব্লক বদলান।' : '"+ পঞ্চায়েত যোগ করুন" চেপে জেলা, ব্লক আর অঞ্চলের নাম দিন।'}</p></div>`}`;
+  pcAdd.onclick = () => panchayatForm({district: PC.d || '', block: PC.b || ''}, rows);
+  const pq = document.getElementById('pcQ');
+  if(pq) pq.oninput = () => { PC.q = pq.value; const pos = pq.selectionStart; renderPanchayat().then(() => { const n = document.getElementById('pcQ'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } }); };
+  const sd = document.getElementById('pcD'); if(sd) sd.onchange = () => { PC.d = sd.value; PC.b = ''; renderPanchayat(); };
+  const sbk = document.getElementById('pcB'); if(sbk) sbk.onchange = () => { PC.b = sbk.value; renderPanchayat(); };
+  document.querySelectorAll('[data-bk]').forEach(b => b.onclick = e => { if(e.target.closest('[data-addin]')) return; const k = b.dataset.bk; PC.open[k] = PC.open[k] === false; renderPanchayat(); });
+  document.querySelectorAll('[data-addin]').forEach(b => b.onclick = e => { e.stopPropagation(); const [d, bl] = b.dataset.addin.split('|'); panchayatForm({district:d, block:bl}, rows); });
+  document.querySelectorAll('[data-pce]').forEach(b => b.onclick = () => panchayatForm(rows.find(r => r.id === b.dataset.pce), rows));
+  document.querySelectorAll('[data-pcd]').forEach(b => b.onclick = () => { const r = rows.find(x => x.id === b.dataset.pcd);
+    askDelete('অঞ্চল মুছবেন?', `<b>${esc(r.gp_name)}</b> (${esc(r.block)}, ${esc(r.district)}) আর তার সব নম্বর মুছে যাবে।`, async () => { await q(sb.from('panchayats').delete().eq('id', r.id)); toast('মুছে দেওয়া হয়েছে'); renderPanchayat(); }); });
+}
+function panchayatForm(r, rows){
+  const m = openModal(r.id ? 'অঞ্চলের তথ্য বদলান' : 'নতুন অঞ্চল (গ্রাম পঞ্চায়েত)');
+  const known = DISTRICTS.includes(r.district);
+  const other = r.district && !known;
+  const ph = (id, v) => `<div class="phbox"><span>+91</span><input id="${id}" type="tel" inputmode="numeric" maxlength="10" value="${esc(digits10(v))}" placeholder="98XXXXXXXX"></div>`;
+  m.body.innerHTML = `<div class="steps3"><span>১ জেলা</span><span>২ ব্লক</span><span>৩ অঞ্চল</span></div>
+    <div class="grid2">
+      <div><label for="p_d">জেলা *</label><select id="p_d"><option value="">বেছে নিন</option>${DISTRICTS.map(d => `<option ${r.district === d ? 'selected' : ''}>${d}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>অন্য জেলা (নিজে লিখুন)</option></select>
+        <input id="p_do" class="${other ? '' : 'hide'}" style="margin-top:8px" placeholder="জেলার নাম লিখুন" value="${other ? esc(r.district) : ''}"></div>
+      <div><label for="p_b">ব্লক *</label><input id="p_b" list="blkList" value="${esc(r.block)}" placeholder="যেমন: মগরাহাট-১"><datalist id="blkList"></datalist></div>
+      <div><label for="p_g">অঞ্চল / গ্রাম পঞ্চায়েতের নাম *</label><input id="p_g" value="${esc(r.gp_name)}" placeholder="যেমন: উস্তি"></div>
+      <div><label for="p_off">অফিসের ফোন</label>${ph('p_off', r.office_phone)}</div>
+    </div>
+    <div class="fsub">প্রধান</div>
+    <div class="grid2"><div><label for="p_pn">নাম</label><input id="p_pn" value="${esc(r.pradhan_name)}"></div><div><label for="p_pp">মোবাইল</label>${ph('p_pp', r.pradhan_phone)}</div></div>
+    <div class="fsub">নির্মাণ সহায়ক</div>
+    <div class="grid2"><div><label for="p_sn">নাম</label><input id="p_sn" value="${esc(r.sahayak_name)}"></div><div><label for="p_sp">মোবাইল</label>${ph('p_sp', r.sahayak_phone)}</div></div>
+    <div class="fsub">সচিব / এক্সিকিউটিভ অ্যাসিস্ট্যান্ট</div>
+    <div class="grid2"><div><label for="p_cn">নাম</label><input id="p_cn" value="${esc(r.secretary_name)}"></div><div><label for="p_cp">মোবাইল</label>${ph('p_cp', r.secretary_phone)}</div></div>
+    <label for="p_no">নোট</label><input id="p_no" value="${esc(r.notes)}" placeholder="যেমন: বিল জমা সোমবার দুপুরে">`;
+  m.foot.innerHTML = '<button id="p_c">বাতিল</button><button class="pri" id="p_save">সেভ করুন</button>';
+  p_c.onclick = () => closeModal();
+  const distVal = () => p_d.value === '__other' ? p_do.value.trim() : p_d.value;
+  const fillBlocks = () => { const d = distVal(); blkList.innerHTML = [...new Set(rows.filter(x => x.district === d).map(x => x.block))].sort(bnSort).map(b => `<option value="${esc(b)}">`).join(''); };
+  p_d.onchange = () => { p_do.classList.toggle('hide', p_d.value !== '__other'); if(p_d.value === '__other') p_do.focus(); fillBlocks(); };
+  p_do.oninput = fillBlocks; fillBlocks();
+  document.querySelectorAll('.modal .phbox input').forEach(i => i.oninput = () => { i.value = i.value.replace(/\D/g, '').slice(0, 10); });
+  setTimeout(() => (r.district ? (r.block ? p_g : p_b) : p_d).focus(), 50);
+  p_save.onclick = async () => {
+    const row = {district: distVal(), block: p_b.value.trim(), gp_name: p_g.value.trim(), office_phone: p_off.value || null,
+      pradhan_name: p_pn.value.trim() || null, pradhan_phone: p_pp.value || null, sahayak_name: p_sn.value.trim() || null, sahayak_phone: p_sp.value || null,
+      secretary_name: p_cn.value.trim() || null, secretary_phone: p_cp.value || null, notes: p_no.value.trim() || null};
+    if(!row.district) return toast('জেলা বেছে নিন');
+    if(!row.block) return toast('ব্লকের নাম লিখুন');
+    if(!row.gp_name) return toast('অঞ্চলের নাম লিখুন');
+    for(const k of ['office_phone','pradhan_phone','sahayak_phone','secretary_phone']) if(!phoneOk(row[k])) return toast('মোবাইল নম্বর ১০ অঙ্কের দিন');
+    const dup = rows.find(x => x.id !== r.id && x.district === row.district && x.block === row.block && x.gp_name.trim() === row.gp_name);
+    if(dup) return toast('এই ব্লকে এই নামের অঞ্চল আগে থেকেই আছে');
+    busy(p_save,true);
+    try{ if(r.id) await q(sb.from('panchayats').update(row).eq('id', r.id)); else await q(sb.from('panchayats').insert(row));
+      closeModal(true); PC.open[row.district + '|' + row.block] = true; toast('সেভ হয়েছে'); renderPanchayat(); }catch(e){ busy(p_save,false); fail(e); }
   };
 }
 

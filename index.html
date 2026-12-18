@@ -97,6 +97,23 @@ nav.bottom button.on{color:var(--acc)}
 .live{flex:1;max-height:4.9em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.6;font-size:16px;color:var(--ink);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
 .live i{color:var(--muted);font-style:normal}
 @media (prefers-reduced-motion: reduce){.typing span{animation:none;opacity:.6}}
+.fab{position:fixed;z-index:15;width:64px;height:64px;min-height:64px;padding:0;border-radius:50%;border:0;background:var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -6px rgba(180,65,12,.55),0 2px 6px rgba(0,0,0,.15);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .15s ease,box-shadow .15s ease}
+.fab:hover{transform:scale(1.05)}
+.fab.dragging{cursor:grabbing;transform:scale(1.12);box-shadow:0 18px 34px -8px rgba(180,65,12,.6)}
+.chat{animation:chatIn .22s cubic-bezier(.2,.8,.2,1) both}
+.chat.closing{animation:chatOut .16s ease-in both}
+@keyframes chatIn{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
+@keyframes chatOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.25)}}
+@media (min-width:760px){.chat{inset:auto 24px 24px auto;width:440px;height:min(720px,calc(100vh - 48px));border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -12px rgba(28,26,23,.35);overflow:hidden}}
+.rec-row{align-items:center}
+.rec-mid{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border-radius:22px;background:#F3EFE8}
+.rec-mid canvas{flex:1;min-width:0;height:32px}
+.rec-time{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:#D92D20;flex-shrink:0;animation:blink 1.2s infinite}
+.rec-dot.off{background:#B8B2A7;animation:none}
+.composer .live{margin:2px 6px 8px}
+@media (prefers-reduced-motion: reduce){.chat,.chat.closing,.rec-dot{animation:none}.fab,.fab:hover,.fab.dragging{transition:none;transform:none}}
+
 /* ---- প্রিন্ট / PDF ---- */
 .print-only{display:none}
 @media print{
@@ -151,7 +168,8 @@ async function start(){
   document.getElementById('nav').classList.toggle('hide', !S.user);
   document.getElementById('logoutBtn').classList.toggle('hide', !S.user);
   document.getElementById('who').textContent = S.user ? (S.user.user_metadata?.firm_name || S.user.email) : '';
-  if(!S.user) return renderLogin();
+  setupFab();
+  if(!S.user){ closeChat(); return renderLogin(); }
   await loadProjects();
   go('home');
 }
@@ -186,50 +204,99 @@ async function render(){
 }
 
 // ---------- AI সহকারী ----------
-// ---------- AI সহকারী: চ্যাট (লিখুন · বলুন · ছবি দিন) ----------
+// ---------- AI সহকারী: ভাসমান বোতাম + চ্যাট ----------
 const ICON = {
-  spark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B4410C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>',
+  spark: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
   cam: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1A17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>',
   mic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1A17" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
-  stop: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#B4410C"/></svg>',
   send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C1A17" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pause: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#1C1A17"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#1C1A17"/></svg>',
+  play: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="#1C1A17"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
-const CH = { msgs: [], img: null, busy: false, rec: null, stream: null, actx: null, raf: 0, finalText: '', baseText: '' };
+const CH = { msgs: [], img: null, busy: false, rec: null, recOn: false, paused: false, stream: null, actx: null, an: null, raf: 0,
+  spoken: '', interim: '', pre: '', tStart: 0, tAcc: 0, tick: 0 };
 
-function aiBox(){
-  return `<div class="no-print" style="margin-bottom:14px">
-    <button class="ai-open" id="aiOpen"><span class="ai-dot">${ICON.spark}</span>
-      <span><b>AI সহকারী</b><br><span style="font-size:14px">লিখুন, বলুন বা ছবি দিন — বিল, চিঠি, যা দরকার</span></span></button>
-    ${S.aiReply ? `<div class="muted" style="margin-top:6px">${esc(S.aiReply)}</div>` : ''}
-  </div>`;
+// ভাসমান বোতাম: টেনে যেখানে খুশি রাখা যায়, চাপলে চ্যাট খোলে
+function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+function placeFab(fab, x, y){
+  const s = 64, m = 8;
+  x = Math.min(Math.max(m, x), window.innerWidth - s - m);
+  y = Math.min(Math.max(m, y), window.innerHeight - s - m);
+  fab.style.left = x + 'px'; fab.style.top = y + 'px';
+  return {x, y};
 }
-function wireAi(){ const b = document.getElementById('aiOpen'); if(b) b.onclick = openChat; }
+function setupFab(){
+  let fab = document.getElementById('fab');
+  if(!fab){
+    fab = document.createElement('button');
+    fab.id = 'fab'; fab.className = 'fab no-print'; fab.setAttribute('aria-label', 'AI সহকারী খুলুন (টেনে সরানো যায়)');
+    fab.innerHTML = ICON.spark;
+    document.body.appendChild(fab);
+    let saved = null; try{ saved = JSON.parse(store('fabPos') || 'null'); }catch(e){}
+    const start = saved || {x: window.innerWidth - 84, y: window.innerHeight - 150};
+    placeFab(fab, start.x, start.y);
+    let drag = null;
+    fab.addEventListener('pointerdown', e => {
+      drag = {id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: fab.offsetLeft, oy: fab.offsetTop, moved: false};
+      fab.setPointerCapture(e.pointerId);
+    });
+    fab.addEventListener('pointermove', e => {
+      if(!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if(!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true; fab.classList.add('dragging');
+      placeFab(fab, drag.ox + dx, drag.oy + dy);
+    });
+    const end = e => {
+      if(!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved; drag = null; fab.classList.remove('dragging');
+      if(moved) store('fabPos', JSON.stringify({x: fab.offsetLeft, y: fab.offsetTop}));
+      else openChat();
+    };
+    fab.addEventListener('pointerup', end);
+    fab.addEventListener('pointercancel', e => { drag = null; fab.classList.remove('dragging'); });
+    fab.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openChat(); } });
+    window.addEventListener('resize', () => placeFab(fab, fab.offsetLeft, fab.offsetTop));
+  }
+  fab.classList.toggle('hide', !S.user);
+}
+function aiBox(){ return S.aiReply ? `<div class="muted no-print" style="margin-bottom:10px">✦ ${esc(S.aiReply)}</div>` : ''; }
+function wireAi(){ setupFab(); }
 
-function mdLite(t){
-  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,3}\s*(.+)$/gm, '<b>$1</b>');
-}
+function mdLite(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,3}\s*(.+)$/gm, '<b>$1</b>'); }
+
 function openChat(){
   if(document.getElementById('chat')) return;
+  const fab = document.getElementById('fab');
   const el = document.createElement('div');
   el.className = 'chat'; el.id = 'chat';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'AI সহকারী');
+  if(fab){ const r = fab.getBoundingClientRect(); el.style.transformOrigin = `${r.left + r.width/2}px ${r.top + r.height/2}px`; }
   el.innerHTML = `
-    <div class="chat-head"><button id="chClose" aria-label="বন্ধ করুন">← ফিরে যান</button><b>AI সহকারী</b><button id="chNew">নতুন কথা</button></div>
+    <div class="chat-head"><button id="chClose" aria-label="ছোট করুন">⌄ ছোট করুন</button><b>AI সহকারী</b><button id="chNew">নতুন কথা</button></div>
     <div class="msgs" id="chMsgs"><div class="msgs-in" id="chList"></div></div>
-    <div class="composer">
+    <div class="composer" id="chComposer">
       <div id="chThumb"></div>
-      <div class="voice hide" id="chVoice"><canvas id="chWave" width="240" height="68" aria-hidden="true"></canvas><div class="live" id="chLive" aria-live="polite"></div></div>
-      <div class="c-row">
+      <div class="live hide" id="chLive" aria-live="polite"></div>
+      <div class="c-row" id="chIdle">
         <button class="c-btn" id="chCam" aria-label="ছবি দিন">${ICON.cam}</button>
         <label for="chText" class="hide">লিখুন</label>
-        <textarea id="chText" rows="1" placeholder="লিখুন বা 🎤 চেপে বলুন…"></textarea>
-        <button class="c-btn c-mic" id="chMic" aria-label="বলুন">${ICON.mic}</button>
+        <textarea id="chText" rows="1" placeholder="লিখুন, বা 🎤 চেপে বলুন…"></textarea>
+        <button class="c-btn" id="chMic" aria-label="বলে লিখুন">${ICON.mic}</button>
         <button class="c-btn c-send" id="chSend" aria-label="পাঠান" disabled>${ICON.send}</button>
+      </div>
+      <div class="c-row rec-row hide" id="chRec">
+        <button class="c-btn" id="chCancel" aria-label="বাতিল">${ICON.x}</button>
+        <div class="rec-mid"><span class="rec-dot" id="chDot" aria-hidden="true"></span><canvas id="chWave" width="400" height="64" aria-hidden="true"></canvas><span class="rec-time" id="chTime">0:00</span></div>
+        <button class="c-btn" id="chPause" aria-label="থামান">${ICON.pause}</button>
+        <button class="c-btn c-send" id="chDone" aria-label="শেষ, লেখা রাখুন">${ICON.check}</button>
       </div>
       <input type="file" id="chFile" accept="image/*" class="hide">
     </div>`;
   document.body.appendChild(el);
-  document.body.style.overflow = 'hidden';
+  if(fab) fab.classList.add('hide');
   chClose.onclick = closeChat;
   chNew.onclick = () => { CH.msgs = []; CH.img = null; drawThumb(); drawMsgs(); };
   chCam.onclick = () => chFile.click();
@@ -238,10 +305,21 @@ function openChat(){
   chText.onkeydown = e => { if(e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches){ e.preventDefault(); sendChat(); } };
   chSend.onclick = sendChat;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR) chMic.classList.add('hide'); else chMic.onclick = () => CH.rec ? stopVoice() : startVoice(SR);
-  drawThumb(); drawMsgs(); setTimeout(() => chText.focus(), 50);
+  if(!SR) chMic.onclick = () => toast('এই ব্রাউজারে বলে লেখা চলে না। Chrome ব্যবহার করুন।');
+  else chMic.onclick = () => startVoice(SR);
+  chCancel.onclick = () => endVoice(false);
+  chDone.onclick = () => endVoice(true);
+  chPause.onclick = () => CH.paused ? resumeVoice() : pauseVoice();
+  el.addEventListener('keydown', e => { if(e.key === 'Escape') closeChat(); });
+  drawThumb(); drawMsgs(); setTimeout(() => chText.focus(), 60);
 }
-function closeChat(){ stopVoice(); const el = document.getElementById('chat'); if(el) el.remove(); document.body.style.overflow = ''; }
+function closeChat(){
+  endVoice(true);
+  const el = document.getElementById('chat');
+  const fab = document.getElementById('fab');
+  if(el){ el.classList.add('closing'); setTimeout(() => el.remove(), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160); }
+  if(fab && S.user) fab.classList.remove('hide');
+}
 function autoGrow(){ chText.style.height = 'auto'; chText.style.height = Math.min(chText.scrollHeight, 160) + 'px'; }
 function updateSend(){ if(window.chSend) chSend.disabled = CH.busy || !(chText.value.trim() || CH.img); }
 
@@ -283,64 +361,101 @@ function loadImage(file){
   im.src = url;
 }
 
-// ---- বলে লেখা: লাইভ লেখা ওপরে সরে যায়, নিচে আওয়াজের গ্রাফ ----
-async function startVoice(SR){
+// ---- রেকর্ডিং: ✕ বাতিল · ⏸ থামা / ▶ আবার · ✓ শেষ; লাইভ লেখা ওপরে সরে যায় ----
+function showRec(on){
+  chIdle.classList.toggle('hide', on); chRec.classList.toggle('hide', !on); chLive.classList.toggle('hide', !on);
+}
+function drawLive(){
+  if(!window.chLive) return;
+  const said = CH.spoken + (CH.interim ? '' : '');
+  chLive.innerHTML = said || CH.interim ? `${esc(CH.spoken)}<i>${esc(CH.interim)}</i>` : `<i>${CH.paused ? 'থেমে আছে — ▶ চাপুন' : 'শুনছি… বলুন'}</i>`;
+}
+function fmt(ms){ const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function runTimer(on){
+  clearInterval(CH.tick);
+  if(on){ CH.tStart = Date.now(); CH.tick = setInterval(() => { if(window.chTime) chTime.textContent = fmt(CH.tAcc + Date.now() - CH.tStart); }, 250); }
+  else if(CH.tStart){ CH.tAcc += Date.now() - CH.tStart; CH.tStart = 0; }
+}
+function startRec(SR){
   const rec = new SR(); rec.lang = 'bn-IN'; rec.continuous = true; rec.interimResults = true;
-  CH.rec = rec; CH.baseText = chText.value ? chText.value.trim() + ' ' : ''; CH.finalText = '';
-  chMic.classList.add('on'); chMic.innerHTML = ICON.stop; chMic.setAttribute('aria-label', 'থামান');
-  chVoice.classList.remove('hide'); chLive.innerHTML = '<i>শুনছি… বলুন</i>';
+  CH.rec = rec;
   rec.onresult = e => {
     let interim = '';
     for(let i = e.resultIndex; i < e.results.length; i++){
       const r = e.results[i];
-      if(r.isFinal) CH.finalText += r[0].transcript + ' '; else interim += r[0].transcript;
+      if(r.isFinal) CH.spoken += r[0].transcript.trim() + ' '; else interim += r[0].transcript;
     }
-    chLive.innerHTML = esc(CH.finalText) + (interim ? `<i>${esc(interim)}</i>` : '');
-    chText.value = (CH.baseText + CH.finalText + interim).trim(); autoGrow(); updateSend();
+    CH.interim = interim; drawLive();
   };
-  rec.onerror = e => { if(e.error === 'not-allowed') toast('মাইক চালু করার অনুমতি দিন'); };
-  rec.onend = () => { if(CH.rec === rec) stopVoice(); };
-  try{ rec.start(); }catch(e){ stopVoice(); return; }
-  drawWave();
+  rec.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ toast('মাইক চালু করার অনুমতি দিন'); endVoice(false); } };
+  rec.onend = () => { if(CH.rec === rec && CH.recOn && !CH.paused){ try{ rec.start(); }catch(e){} } }; // চুপ থাকলে Chrome থেমে যায়, আবার চালু
+  try{ rec.start(); }catch(e){}
 }
-async function drawWave(){
-  const cv = document.getElementById('chWave'); if(!cv) return;
-  const g = cv.getContext('2d'); const bars = 24; let an = null, data = null;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function startVoice(SR){
+  CH.SR = SR; CH.recOn = true; CH.paused = false; CH.spoken = ''; CH.interim = ''; CH.pre = chText.value.trim(); CH.tAcc = 0;
+  chPause.innerHTML = ICON.pause; chPause.setAttribute('aria-label', 'থামান'); chDot.classList.remove('off');
+  showRec(true); drawLive(); runTimer(true); startRec(SR);
   try{
     CH.stream = await navigator.mediaDevices.getUserMedia({audio:true});
     CH.actx = new (window.AudioContext || window.webkitAudioContext)();
-    an = CH.actx.createAnalyser(); an.fftSize = 64; data = new Uint8Array(an.frequencyBinCount);
-    CH.actx.createMediaStreamSource(CH.stream).connect(an);
-  }catch(e){ an = null; }
-  const frame = (t) => {
-    if(!CH.rec || !document.getElementById('chWave')) return;
-    g.clearRect(0, 0, cv.width, cv.height);
-    if(an) an.getByteFrequencyData(data);
-    for(let i = 0; i < bars; i++){
-      let v = an ? data[Math.min(data.length - 1, i + 1)] / 255 : (still ? 0.3 : 0.25 + 0.2 * Math.sin(t / 180 + i * 0.7));
-      const h = Math.max(6, v * cv.height * 0.95), w = cv.width / bars * 0.55, x = i * cv.width / bars + 2;
-      g.fillStyle = i % 3 === 0 ? '#B4410C' : '#1C1A17';
-      g.beginPath(); g.roundRect ? g.roundRect(x, (cv.height - h) / 2, w, h, w / 2) : g.rect(x, (cv.height - h) / 2, w, h); g.fill();
-    }
-    if(!still || an) CH.raf = requestAnimationFrame(frame);
-  };
-  CH.raf = requestAnimationFrame(frame);
+    CH.an = CH.actx.createAnalyser(); CH.an.fftSize = 128;
+    CH.actx.createMediaStreamSource(CH.stream).connect(CH.an);
+  }catch(e){ CH.an = null; }
+  if(!CH.recOn) return releaseMic();
+  drawWave();
 }
-function stopVoice(){
-  const rec = CH.rec; CH.rec = null;
-  if(rec){ try{ rec.stop(); }catch(e){} }
+function drawWave(){
+  const cv = document.getElementById('chWave'); if(!cv) return;
+  const g = cv.getContext('2d'); const bars = 40; const data = CH.an ? new Uint8Array(CH.an.frequencyBinCount) : null;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = (t) => {
+    if(!CH.recOn || !document.getElementById('chWave')) return;
+    g.clearRect(0, 0, cv.width, cv.height);
+    if(CH.an && !CH.paused) CH.an.getByteFrequencyData(data);
+    for(let i = 0; i < bars; i++){
+      let v;
+      if(CH.paused) v = 0.06;
+      else if(data) v = data[Math.min(data.length - 1, 2 + Math.floor(i * 1.2))] / 255;
+      else v = still ? 0.25 : 0.15 + 0.2 * Math.abs(Math.sin(t / 200 + i * 0.6));
+      const h = Math.max(5, v * cv.height), w = cv.width / bars * 0.5, x = i * cv.width / bars + 2;
+      g.fillStyle = '#1C1A17';
+      g.beginPath(); if(g.roundRect) g.roundRect(x, (cv.height - h) / 2, w, h, w / 2); else g.rect(x, (cv.height - h) / 2, w, h); g.fill();
+    }
+    CH.raf = requestAnimationFrame(frame);
+  };
+  cancelAnimationFrame(CH.raf); CH.raf = requestAnimationFrame(frame);
+}
+function pauseVoice(){
+  CH.paused = true; const r = CH.rec; CH.rec = null; if(r){ try{ r.stop(); }catch(e){} }
+  if(CH.interim){ CH.spoken += CH.interim.trim() + ' '; CH.interim = ''; }
+  runTimer(false); chDot.classList.add('off');
+  chPause.innerHTML = ICON.play; chPause.setAttribute('aria-label', 'আবার শুরু'); drawLive();
+}
+function resumeVoice(){
+  CH.paused = false; runTimer(true); chDot.classList.remove('off');
+  chPause.innerHTML = ICON.pause; chPause.setAttribute('aria-label', 'থামান'); drawLive(); startRec(CH.SR);
+}
+function releaseMic(){
   cancelAnimationFrame(CH.raf);
   if(CH.stream){ CH.stream.getTracks().forEach(t => t.stop()); CH.stream = null; }
-  if(CH.actx){ CH.actx.close().catch(()=>{}); CH.actx = null; }
-  if(window.chMic){ chMic.classList.remove('on'); chMic.innerHTML = ICON.mic; chMic.setAttribute('aria-label', 'বলুন'); }
-  if(window.chVoice) chVoice.classList.add('hide');
+  if(CH.actx){ CH.actx.close().catch(()=>{}); CH.actx = null; } CH.an = null;
+}
+function endVoice(keep){
+  if(!CH.recOn) return;
+  CH.recOn = false; const r = CH.rec; CH.rec = null; if(r){ try{ r.stop(); }catch(e){} }
+  runTimer(false); releaseMic();
+  const said = (CH.spoken + ' ' + CH.interim).trim(); CH.spoken = ''; CH.interim = '';
+  if(window.chText){
+    chText.value = keep ? [CH.pre, said].filter(Boolean).join(' ') : CH.pre;
+    showRec(false); autoGrow(); updateSend(); chText.focus();
+    if(window.chTime) chTime.textContent = '0:00';
+  }
 }
 
 // ---- পাঠানো ----
 async function sendChat(){
   if(CH.busy) return;
-  stopVoice();
+  endVoice(true);
   const text = chText.value.trim(); const img = CH.img;
   if(!text && !img) return;
   CH.msgs.push({role:'user', text: text || 'এই ছবিটা দেখো', img});

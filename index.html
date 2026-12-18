@@ -528,6 +528,8 @@ function projectForm(box, p = {}){
       <div><label for="f_sr">জামানত ফেরতের তারিখ</label><input id="f_sr" type="date" value="${esc(p.security_release_date)}"></div>
       <div><label for="f_at">মোট অগ্রিম নেওয়া (₹)</label><input id="f_at" type="number" inputmode="decimal" value="${esc(p.advance_total ?? 0)}"></div>
       <div><label for="f_ap">প্রতি বিলে অগ্রিম কাটবে (₹)</label><input id="f_ap" type="number" inputmode="decimal" value="${esc(p.advance_per_bill ?? 0)}"></div>
+      <div><label for="f_on">বিল পাস করেন যে অফিসার (নাম)</label><input id="f_on" value="${esc(p.officer_name)}" placeholder="যেমন: এক্সিকিউটিভ ইঞ্জিনিয়ার"></div>
+      <div><label for="f_op">অফিসারের WhatsApp নম্বর</label><input id="f_op" type="tel" inputmode="tel" value="${esc(p.officer_phone)}" placeholder="10 অঙ্কের নম্বর"></div>
     </div>
     <div class="muted" style="margin-top:10px">কাটার হার (%) — বিভাগ যেমন কাটে তেমন বসান</div>
     <div class="grid4">
@@ -542,7 +544,8 @@ function projectForm(box, p = {}){
   f_save.onclick = async () => {
     const row = {name:f_name.value.trim(), department:f_dept.value.trim()||null, work_order_no:f_wo.value.trim()||null, work_order_date:f_wod.value||null,
       contract_value:num('f_cv'), security_release_date:f_sr.value||null, advance_total:num('f_at'), advance_per_bill:num('f_ap'),
-      gst_pct:num('f_gst'), gst_tds_pct:num('f_gtds'), it_tds_pct:num('f_itds'), cess_pct:num('f_cess'), security_pct:num('f_sec')};
+      gst_pct:num('f_gst'), gst_tds_pct:num('f_gtds'), it_tds_pct:num('f_itds'), cess_pct:num('f_cess'), security_pct:num('f_sec'),
+      officer_name:f_on.value.trim()||null, officer_phone:f_op.value.trim()||null};
     if(!row.name) return toast('কাজের নাম লিখুন');
     busy(f_save,true);
     try{
@@ -624,11 +627,12 @@ async function renderProject(){
 function tabBills(body, p, bills, mbs){
   const fresh = mbs.filter(m => !m.ra_bill_id).length;
   body.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>RA বিল</h2>
-    <button class="pri" id="nb" ${fresh?'':'disabled'}>+ নতুন RA বিল</button></div>
+    <div class="row"><button id="nbPhoto">📷 ছবি থেকে বিল</button><button class="pri" id="nb" ${fresh?'':'disabled'}>+ নতুন RA বিল</button></div></div>
     <p class="muted">${fresh ? `${fresh}টা নতুন মাপ বিলে যাওয়ার অপেক্ষায়।` : 'নতুন বিলের জন্য আগে "মাপ বই"-তে মাপ লিখুন।'}</p>
     ${bills.length ? bills.map(b => `<div class="list-item" data-b="${esc(b.id)}"><div><b>${b.bill_no} নম্বর বিল</b> ${chip(b.status)}<div class="muted">${esc(b.bill_date)}</div></div><div class="num"><b>${rs(b.net)}</b></div></div>`).join('') : '<p class="muted">এখনো কোনো বিল নেই।</p>'}
   </div>`;
   nb.onclick = () => startNewBill(p.id);
+  nbPhoto.onclick = () => billFromPhoto(p).catch(fail);
   body.querySelectorAll('[data-b]').forEach(el => el.onclick = () => go('bill', {billId: el.dataset.b}));
 }
 function tabBoq(body, p, items, mbs){
@@ -706,6 +710,114 @@ function tabMb(body, p, items, mbs, bills){
   });
 }
 
+// ---------- WhatsApp-এ পাওনার কথা মনে করানো ----------
+function waNumber(phone){
+  let d = String(phone || '').replace(/\D/g, '');
+  if(d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  if(d.length === 10) d = '91' + d;
+  return d;
+}
+function waText(b, p){
+  const f = S.user.user_metadata || {};
+  const days = daysSince(b.submitted_on || b.bill_date);
+  return `নমস্কার${p.officer_name ? ' ' + p.officer_name : ''},\n` +
+    `"${p.name}" কাজের ${b.bill_no} নম্বর RA বিল (নেট পাওনা ${rs(b.net)}) ${b.submitted_on || b.bill_date} তারিখে জমা দেওয়া হয়েছে, আজ ${days} দিন হলো।\n` +
+    `অনুগ্রহ করে বিলটি তাড়াতাড়ি পাস করে টাকা ছাড়ার ব্যবস্থা করবেন।\n` +
+    `ধন্যবাদ,\n${f.firm_name || S.user.email}`;
+}
+function openWhatsApp(b){
+  const p = proj(b.project_id) || {};
+  const num = waNumber(p.officer_phone);
+  const url = 'https://wa.me/' + (num ? num : '') + '?text=' + encodeURIComponent(waText(b, p));
+  if(!num) toast('এই কাজে অফিসারের নম্বর বসানো নেই — WhatsApp-এ নিজে নম্বর বেছে নিন। (কাজের তথ্যে নম্বর বসান)');
+  window.open(url, '_blank', 'noopener');
+}
+
+// ---------- ছবি থেকে বিল: ছবি → AI পড়ে → ঠিকাদার মিলিয়ে নেন → মাপ বই → RA বিল ----------
+function pickPhoto(){
+  return new Promise(res => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => res(inp.files[0] || null); inp.click();
+  });
+}
+function fileToJpeg(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => {
+      const max = 1600, k = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.85));
+    };
+    im.onerror = () => rej(new Error('ছবিটা খোলা গেল না'));
+    im.src = url;
+  });
+}
+async function billFromPhoto(p){
+  const file = await pickPhoto(); if(!file) return;
+  const box = document.getElementById('confirmBox');
+  box.innerHTML = `<div class="card confirm"><h2>📷 ছবি পড়ছি…</h2><p class="muted">AI বিল বা মাপ বইয়ের লেখা পড়ছে, ১০–৩০ সেকেন্ড লাগতে পারে।</p></div>`;
+  box.scrollIntoView({behavior:'smooth'});
+  try{
+    const image = await fileToJpeg(file);
+    const {data, error} = await sb.functions.invoke('ai-sahayak', {body:{mode:'extract', image}});
+    if(error) throw error;
+    if(data.error){ box.innerHTML = `<div class="card confirm"><p>${esc(data.error)}</p><button id="exNo">ঠিক আছে</button></div>`; exNo.onclick = () => box.innerHTML = ''; return; }
+    const rows = (data.items || []).filter(r => r.description || r.item_no);
+    if(!rows.length){ box.innerHTML = `<div class="card confirm"><p>ছবিতে কোনো আইটেম পড়া গেল না। আরও কাছ থেকে, আলোয় সোজা করে ছবি তুলুন।</p><button id="exNo">ঠিক আছে</button></div>`; exNo.onclick = () => box.innerHTML = ''; return; }
+    showExtract(p, rows, data.note);
+  }catch(e){ box.innerHTML = ''; fail(e); }
+}
+function showExtract(p, rows, note){
+  const box = document.getElementById('confirmBox');
+  const fld = (i, k, label, v, type, span) => `<div style="grid-column:span ${span}"><label for="ex_${k}_${i}" style="margin:6px 0 2px">${label}</label><input id="ex_${k}_${i}" type="${type}" ${type === 'number' ? 'inputmode="decimal"' : ''} value="${esc(v ?? '')}"></div>`;
+  box.innerHTML = `<div class="card confirm"><h2>📷 ছবি থেকে যা পড়লাম — মিলিয়ে নিন</h2>
+    <p class="muted">AI হাতের লেখা ভুল পড়তে পারে। প্রতিটা ঘর ছবির সঙ্গে মিলিয়ে দরকারে ঠিক করুন। "এবারের পরিমাণ" মানে এই বিলে নতুন কতটা।${note ? '<br>AI-র কথা: ' + esc(note) : ''}</p>
+    ${rows.map((r, i) => `<div id="exrow_${i}" style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px;margin-top:10px">
+      <div class="row" style="justify-content:space-between"><b>আইটেম ${i + 1}</b><button class="danger" data-x="${i}" style="min-height:36px">✕ বাদ দিন</button></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px">
+        ${fld(i,'item_no','নং',r.item_no,'text',1)}${fld(i,'description','বিবরণ',r.description,'text',3)}
+        ${fld(i,'unit','একক',r.unit,'text',1)}${fld(i,'rate','রেট ₹',r.rate,'number',1)}${fld(i,'qty','এবারের পরিমাণ',r.qty,'number',2)}
+      </div></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="ok" id="exYes">ঠিক আছে — মাপ বইয়ে তুলে বিল দেখাও</button><button id="exNo">বাতিল</button></div></div>`;
+  const gone = new Set();
+  box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { gone.add(+b.dataset.x); document.getElementById('exrow_' + b.dataset.x).remove(); });
+  exNo.onclick = () => box.innerHTML = '';
+  exYes.onclick = async () => {
+    const read = (i, k) => document.getElementById(`ex_${k}_${i}`)?.value.trim() ?? '';
+    const list = rows.map((_, i) => i).filter(i => !gone.has(i)).map(i => ({
+      item_no: read(i,'item_no'), description: read(i,'description'), unit: read(i,'unit'),
+      rate: read(i,'rate') === '' ? null : Number(read(i,'rate')), qty: read(i,'qty') === '' ? null : Number(read(i,'qty')),
+    })).filter(r => r.qty);
+    if(!list.length) return toast('অন্তত একটা সারিতে এবারের পরিমাণ লিখুন');
+    for(const r of list){
+      if(!r.description || !r.unit) return toast('প্রতিটা সারিতে বিবরণ আর একক লিখুন');
+      if(!Number.isFinite(r.qty)) return toast('পরিমাণে শুধু সংখ্যা লিখুন');
+    }
+    busy(exYes, true);
+    try{
+      const items = await q(sb.from('boq_items').select('*').eq('project_id', p.id));
+      const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const notes = [];
+      for(const r of list){
+        let it = (r.item_no && items.find(x => norm(x.item_no) === norm(r.item_no))) ||
+                 items.find(x => norm(x.description) === norm(r.description) && norm(x.unit) === norm(r.unit));
+        if(!it){
+          if(r.rate == null || !Number.isFinite(r.rate) || r.rate < 0) throw new Error(`"${r.description}" নতুন আইটেম — রেট লিখুন`);
+          it = (await q(sb.from('boq_items').insert({project_id:p.id, item_no:r.item_no || null, description:r.description, unit:r.unit, rate:r.rate, boq_qty:0}).select()))[0];
+          items.push(it);
+        } else if(r.rate != null && Number(it.rate) !== r.rate){
+          notes.push(`${it.description}: BOQ-এর রেট ₹${qn(it.rate)} ধরা হলো (ছবিতে ₹${qn(r.rate)})`);
+        }
+        await q(sb.from('measurements').insert({project_id:p.id, boq_item_id:it.id, mdate:today(), qty:r.qty, nos:1, location:'ছবি থেকে', mb_page:'ছবি'}));
+      }
+      if(notes.length) toast(notes.join(' · '));
+      box.innerHTML = '';
+      await startNewBill(p.id);
+    }catch(e){ fail(e); busy(exYes, false); }
+  };
+}
+
 // ---------- একটা বিল ----------
 async function renderBill(){
   const b = (await q(sb.from('ra_bills').select('*').eq('id', S.billId)))[0];
@@ -733,13 +845,14 @@ async function renderBill(){
     <button class="pri" onclick="window.print()">PDF / প্রিন্ট</button>
     ${b.status==='draft' ? `<button id="st1">জমা দিয়েছি চিহ্ন</button>` : ''}
     ${b.status==='submitted' ? `<button id="st2">পাস হয়েছে চিহ্ন</button>` : ''}
-    ${(b.status==='submitted'||b.status==='passed') ? `<button class="ok" id="st3">টাকা পেয়েছি</button>` : ''}
+    ${(b.status==='submitted'||b.status==='passed') ? `<button class="ok" id="st3">টাকা পেয়েছি</button><button id="waB">💬 WhatsApp-এ মনে করান</button>` : ''}
     ${(b.status==='draft' && isLast) ? `<button class="danger" id="delB">বিলটা মুছুন</button>` : ''}
   </div><p class="muted">PDF: "PDF / প্রিন্ট" টিপে প্রিন্টারের জায়গায় "Save as PDF" বেছে নিন। ফার্মের নাম আর GSTIN "আমার ফার্ম"-এ বসান।</p></div>`;
   wireAi();
   if(window.st1) st1.onclick = () => askStatus(b, 'submitted');
   if(window.st2) st2.onclick = () => askStatus(b, 'passed');
   if(window.st3) st3.onclick = () => askStatus(b, 'paid');
+  if(window.waB) waB.onclick = () => openWhatsApp(b);
   if(window.delB) delB.onclick = async () => {
     if(!confirm(`${b.bill_no} নম্বর বিল মুছব? মাপগুলো আবার "নতুন" হয়ে যাবে।`)) return;
     try{ await q(sb.rpc('delete_last_ra_bill', {p_bill:b.id})); toast('মোছা হয়েছে'); go('project', {tab:'bills'}); }catch(e){ fail(e); }
@@ -778,7 +891,7 @@ async function renderPending(){
     <div class="row"><label for="pmin" style="margin:0">কত দিনের বেশি:</label><select id="pmin" style="width:auto">${[0,15,30,60,90].map(d => `<option value="${d}" ${d==S.pendingMin?'selected':''}>${d ? d + ' দিন' : 'সব'}</option>`).join('')}</select></div>
     <div class="big num" style="margin-top:8px">${rs(total)}</div><div class="muted">${rows.length}টা বিল</div>
     ${rows.map(b => `<div class="list-item" data-b="${esc(b.id)}"><div><b>${esc(proj(b.project_id)?.name || '')}</b> — ${b.bill_no} নং ${chip(b.status)}<div class="muted">${esc(proj(b.project_id)?.department || '')} · জমা ${esc(b.submitted_on || b.bill_date)}</div></div>
-      <div class="r"><b class="num">${rs(b.net)}</b><div class="${b.days>30?'':'muted'}" style="${b.days>30?'color:var(--bad);font-weight:700':''}">${b.days} দিন</div></div></div>`).join('') || '<p class="muted">এই সীমায় কোনো আটকে থাকা বিল নেই।</p>'}
+      <div class="r"><b class="num">${rs(b.net)}</b><div class="${b.days>30?'':'muted'}" style="${b.days>30?'color:var(--bad);font-weight:700':''}">${b.days} দিন</div><button data-wa="${esc(b.id)}" style="min-height:36px;margin-top:4px;font-size:13px">💬 মনে করান</button></div></div>`).join('') || '<p class="muted">এই সীমায় কোনো আটকে থাকা বিল নেই।</p>'}
   </div>
   <div class="card"><h2>জামানত (Security) জমা আছে</h2>
     ${S.projects.filter(p => sec[p.id]).map(p => { const due = p.security_release_date; const left = due ? -daysSince(due) : null;
@@ -787,6 +900,7 @@ async function renderPending(){
   wireAi();
   pmin.onchange = () => go('pending', {pendingMin:Number(pmin.value)});
   document.querySelectorAll('[data-b]').forEach(el => el.onclick = () => go('bill', {billId: el.dataset.b}));
+  document.querySelectorAll('[data-wa]').forEach(el => el.onclick = e => { e.stopPropagation(); openWhatsApp(bills.find(x => x.id === el.dataset.wa)); });
 }
 
 // ---------- আমার ফার্ম ----------

@@ -160,6 +160,20 @@ nav.bottom button.on{color:var(--acc);font-weight:700}
 }
 @media (max-width:560px){#who{display:none}.hi h1{font-size:22px}}
 @media print{.wrap{margin-left:0}}
+/* ---- পপআপ জানালা ---- */
+.modal-bg{position:fixed;inset:0;z-index:25;background:rgba(28,26,23,.45);display:flex;align-items:center;justify-content:center;padding:16px;animation:mFade .18s ease both}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:720px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 30px 80px -20px rgba(28,26,23,.45);animation:mUp .22s cubic-bezier(.2,.8,.2,1) both}
+.modal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-h h2{margin:0;font-size:19px}
+.modal-x{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:18px;border:0;background:#F3F0EA}
+.modal-b{padding:8px 20px 20px;overflow-y:auto}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
+.modal-bg.closing{animation:mFadeOut .15s ease both}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+@keyframes mFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes mUp{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:640px){.modal-bg{align-items:flex-end;padding:0}.modal{border-radius:20px 20px 0 0;max-height:85vh}}
+@media (prefers-reduced-motion: reduce){.modal-bg,.modal,.modal-bg.closing{animation:none}}
 /* ---- প্রিন্ট / PDF ---- */
 .print-only{display:none}
 @media print{
@@ -238,6 +252,7 @@ document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => go
 async function loadProjects(){ S.projects = await q(sb.from('projects').select('*').order('created_at')); }
 
 function go(view, extra = {}){
+  closeModal(true);
   Object.assign(S, {view, confirm:null}, extra);
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
   render().catch(fail);
@@ -583,14 +598,48 @@ async function renderHome(){
     : `<div class="card empty"><div style="font-size:18px;color:var(--ink);font-weight:700">এখনো কোনো কাজ নেই</div><p>"+ নতুন কাজ" টিপে প্রথম কাজটা খুলুন।</p></div>`}`;
   wireAi();
   document.querySelectorAll('[data-p]').forEach(el => el.onclick = () => go('project', {projectId: el.dataset.p, tab:'bills'}));
-  newProj.onclick = () => projectForm(document.getElementById('newProjForm'));
+  newProj.onclick = newProjectModal;
   stDue.onclick = () => go('pending', {pendingMin:0});
   stLate.onclick = () => go('pending', {pendingMin:30});
   stSec.onclick = () => go('pending', {pendingMin:0});
   if(S.confirm) showConfirm();
 }
-function projectForm(box, p = {}){
-  box.innerHTML = `<div class="card" style="background:#FAF8F4">
+// ---------- পপআপ জানালা: ✕, বাতিল, বাইরে চাপ, Esc — সব দিয়ে বন্ধ ----------
+let MODAL = null;
+function openModal(title){
+  closeModal(true);
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-h"><h2 id="mTitle">${esc(title)}</h2><button class="modal-x" id="mX" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="modal-b" id="mBody"></div><div class="modal-f" id="mFoot"></div></div>`;
+  document.body.appendChild(bg); document.body.style.overflow = 'hidden';
+  const back = document.activeElement;
+  const onKey = e => { if(e.key === 'Escape') closeModal(); };
+  bg.addEventListener('mousedown', e => { bg._down = e.target === bg; });
+  bg.addEventListener('click', e => { if(e.target === bg && bg._down) closeModal(); });
+  document.addEventListener('keydown', onKey);
+  MODAL = {bg, onKey, back};
+  mX.onclick = () => closeModal();
+  return {body: document.getElementById('mBody'), foot: document.getElementById('mFoot')};
+}
+function closeModal(now){
+  if(!MODAL) return;
+  const {bg, onKey, back} = MODAL; MODAL = null;
+  document.removeEventListener('keydown', onKey);
+  document.body.style.overflow = '';
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(now || still) bg.remove(); else { bg.classList.add('closing'); setTimeout(() => bg.remove(), 150); }
+  if(back && back.focus) try{ back.focus(); }catch(e){}
+}
+function newProjectModal(){
+  if(MODAL){ closeModal(); return; }
+  const m = openModal('নতুন কাজ খুলুন');
+  projectForm(m.body, {}, m.foot);
+  setTimeout(() => { const f = document.getElementById('f_name'); if(f) f.focus(); }, 50);
+}
+
+function projectForm(box, p = {}, foot = null){
+  box.innerHTML = `<div ${foot ? '' : 'class="card" style="background:#FAF8F4"'}>
     <div class="grid2">
       <div><label for="f_name">কাজের নাম *</label><input id="f_name" value="${esc(p.name)}" placeholder="যেমন: উস্তির রাস্তা"></div>
       <div><label for="f_dept">বিভাগ</label><input id="f_dept" value="${esc(p.department)}" placeholder="যেমন: PWD (রাস্তা)"></div>
@@ -611,7 +660,8 @@ function projectForm(box, p = {}){
       <div><label for="f_cess">শ্রমিক সেস</label><input id="f_cess" type="number" value="${esc(p.cess_pct ?? 1)}"></div>
       <div><label for="f_sec">জামানত</label><input id="f_sec" type="number" value="${esc(p.security_pct ?? 5)}"></div>
     </div>
-    <div class="row" style="margin-top:12px"><button class="pri" id="f_save">সেভ করুন</button></div></div>`;
+    ${foot ? '' : '<div class="row" style="margin-top:12px"><button class="pri" id="f_save">সেভ করুন</button></div>'}</div>`;
+  if(foot){ foot.innerHTML = '<button id="f_cancel">বাতিল</button><button class="pri" id="f_save">সেভ করুন</button>'; f_cancel.onclick = () => closeModal(); }
   const num = id => Number(document.getElementById(id).value || 0);
   f_save.onclick = async () => {
     const row = {name:f_name.value.trim(), department:f_dept.value.trim()||null, work_order_no:f_wo.value.trim()||null, work_order_date:f_wod.value||null,
@@ -623,7 +673,7 @@ function projectForm(box, p = {}){
     try{
       if(p.id) await q(sb.from('projects').update(row).eq('id', p.id));
       else await q(sb.from('projects').insert(row));
-      await loadProjects(); toast('সেভ হয়েছে'); render();
+      await loadProjects(); if(foot) closeModal(true); toast('সেভ হয়েছে'); render();
     }catch(e){ fail(e); busy(f_save,false); }
   };
 }

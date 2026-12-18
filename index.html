@@ -594,7 +594,7 @@ a.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 @media (max-width:560px){.hjbar{flex-wrap:wrap;gap:8px}.hjbar>div{flex:1 1 100%}.hjbar .pri{flex:1}}
 
 /* AI চ্যাটের পেছনের পর্দা: বাইরে চাপলে বন্ধ */
-.chat-bg{position:fixed;inset:0;z-index:19;background:rgba(30,36,51,.18);animation:mFade .18s ease both}
+.chat-bg{position:fixed;inset:0;z-index:19;background:rgba(30,36,51,.28);animation:mFade .18s ease both}
 .chat-bg.closing{animation:mFadeOut .15s ease both}
 @media (prefers-reduced-motion: reduce){.chat-bg,.chat-bg.closing{animation:none}}
 /* বাঁদিকের মেনু: সরু, হালকা স্ক্রলবার */
@@ -1126,6 +1126,9 @@ function openChat(){
   document.body.appendChild(bg);
   document.body.appendChild(el);
   CH.onKey = e => { if(e.key === 'Escape' && !document.querySelector('.modal-bg')) closeChat(); };
+  // চ্যাটের বাইরে যে কোনো জায়গায় চাপলে বন্ধ (পর্দা ঢাকা থাক বা না থাক)
+  CH.onDoc = e => { const t = e.target; if(!document.getElementById('chat') || el.contains(t) || (t.closest && (t.closest('#fab') || t.closest('.modal-bg') || t.closest('.toast')))) return; closeChat(); };
+  setTimeout(() => { if(CH.onDoc) document.addEventListener('pointerdown', CH.onDoc, true); }, 0);
   document.addEventListener('keydown', CH.onKey);
   if(fab) fab.classList.add('hide');
   chClose.onclick = closeChat;
@@ -1153,6 +1156,7 @@ function closeChat(){
   endVoice(true);
   const t = document.getElementById('chText'); if(t && t.value.trim()) CH.draft = t.value;
   if(CH.onKey){ document.removeEventListener('keydown', CH.onKey); CH.onKey = null; }
+  if(CH.onDoc){ document.removeEventListener('pointerdown', CH.onDoc, true); CH.onDoc = null; }
   const bg = document.getElementById('chatBg'); if(bg){ bg.classList.add('closing'); setTimeout(() => bg.remove(), 160); }
   const el = document.getElementById('chat');
   const fab = document.getElementById('fab');

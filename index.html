@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>AuraScale Build — ঠিকাদারের বিল</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -671,7 +671,19 @@ select:disabled{background:#F3F5FA;color:var(--muted)}
   .print-only{display:block}
   .tbl th,.tbl td{border-bottom:1px solid #999}
 }
+/* no accidental zoom: like a native app */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,.card,label{touch-action:manipulation}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 </style>
+<script>
+/* block pinch / double-tap zoom on iPhone Safari (it ignores user-scalable=no) */
+(function(){
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+  document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
+})();
+</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
